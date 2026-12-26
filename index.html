@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TrustCat · 戰國貓武將</title><style>:root{color-scheme:dark;--bg:#171d1c;--panel:#242d2b;--panel2:#1c2523;--line:#46544d;--text:#f0eddf;--muted:#b3bdb4;--gold:#dfbd7a;--blue:#5da7ca;--red:#d68173}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#344039 0,#171d1c 50%);font:16px/1.45 system-ui,"Noto Sans TC",sans-serif;color:var(--text)}[hidden]{display:none!important}header{max-width:1220px;margin:0 auto;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:10px}.brand{display:flex;align-items:center;gap:12px}.crest{background:var(--gold);color:#27322b;font-size:24px;font-weight:900;width:44px;height:44px;border-radius:8px;display:grid;place-items:center}.brand h1{margin:0;font:700 30px Georgia,serif;letter-spacing:.02em}.brand h1 small{font:12px system-ui;color:var(--gold)}.brand p{font-size:13px;margin:2px 0 0;color:var(--muted)}.record{font-size:14px;color:var(--gold);white-space:nowrap}main{max-width:1220px;padding:18px 24px;margin:auto;display:grid;gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 6px 20px #0002;min-width:0}.title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}h2,h3{margin:0;font-size:22px;line-height:1.25}h3{font-size:17px}.title p,p{font-size:14px;color:var(--muted);margin:5px 0}button,input,select,textarea{font:inherit;color:var(--text)}button,select,input,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 12px}button{cursor:pointer;font-weight:650;touch-action:manipulation}button:disabled{opacity:.42;cursor:not-allowed}button:hover:not(:disabled){background:#3f4c42}.primary{background:var(--gold);color:#29342a;border:1px solid #e9cc92;padding:13px 26px;font-size:18px}.primary:hover:not(:disabled){background:#f3d699}.secondary{font-size:14px}.options{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}.options label{font-size:14px;color:var(--muted)}.options select,.options input{display:block;width:100%;min-width:0;margin-top:4px;font-size:16px}.enemy{margin:12px 0;padding:10px 12px;background:#332e29;border:1px solid #665343;border-radius:8px;color:#f0c7ae;font-size:14px}.sectionHead{display:flex;justify-content:space-between;align-items:center;margin:14px 0 10px}.sectionHead strong{color:var(--gold)}.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}.slot{border:1px solid var(--line);border-radius:9px;padding:8px;min-height:150px;display:flex;flex-direction:column;gap:6px;background:#1e2825;overflow:hidden}.slot.captain{border-color:var(--gold)}.slot.empty{justify-content:center;align-items:center;min-height:150px;border-style:dashed;color:var(--muted)}.slot .face{width:48px;height:40px;margin:auto}.slot b{font-size:15px;text-align:center;white-space:nowrap}.slot .meta{font-size:13px;color:var(--muted);text-align:center}.slot .buttons{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}.slot button{padding:4px 7px;font-size:13px}.actionbar{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:12px}.actionbar #message{font-size:14px;color:var(--muted)}.error{color:#f9a99a!important}.roster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}.card.inTeam{border-color:#a28a53}.cardTop{display:flex;gap:10px;align-items:center}.face{display:grid;place-items:center;flex:none;width:52px;height:46px;position:relative}.face svg{width:100%;height:100%;filter:drop-shadow(0 2px 2px #0005)}.name{font-weight:800;font-size:17px}.meta{font-size:13px;color:var(--muted)}.pent{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;font-size:12px;text-align:center}.pent span{background:#33413a;border-radius:5px;padding:4px 2px;color:#dfe7dc;line-height:1.35}.pent b{display:block;color:#fff;font-size:15px}.skills{font-size:13px;min-height:42px;color:#e4d2a9;line-height:1.4}.cardButtons{display:flex;gap:6px;margin-top:auto}.cardButtons button{flex:1;padding:6px;font-size:14px}.chip{display:inline-block;border:1px solid #6b7a68;border-radius:5px;padding:2px 5px;margin-right:3px;color:#dce5c9;font-size:12px}.skillRow{display:flex;align-items:flex-start;gap:9px;padding:10px;border-bottom:1px solid var(--line)}.skillRow input{margin-top:4px;width:17px;height:17px;accent-color:var(--gold)}.skillRow strong{display:block}.skillRow p{margin:3px 0}.battlehead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;margin-bottom:10px;font-weight:700;font-size:14px}.blueText{color:var(--blue)}.redText{color:var(--red);text-align:right}.board{display:grid;gap:3px;padding:5px;border:1px solid #78846b;border-radius:10px;background:#40503e;max-width:800px;margin:auto}.cell{aspect-ratio:1;min-width:0;background:#929b71;border:1px solid #7a8562;border-radius:5px;position:relative;display:grid;place-items:center;overflow:hidden}.cell:nth-child(2n){background:#87936b}.cell.forest{background:#4e714a}.cell.blocked{background:repeating-linear-gradient(135deg,#62675b 0 7px,#51564b 7px 14px)}.cell.active{outline:3px solid #f9de8c;outline-offset:-2px;z-index:1}.cell .token{height:95%;width:95%;border-radius:6px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#234d67;color:#fff;border:2px solid #91c3d7;overflow:hidden}.cell .token.red{background:#713e37;border-color:#d69c8b}.cell .token.dead{filter:grayscale(1);opacity:.42}.token .face{height:50%;width:70%}.token b{font-size:clamp(9px,1.25vw,14px);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}.token small{font-size:clamp(9px,1vw,12px);line-height:1.2}.hp{height:4px;background:#0006;width:85%;border-radius:10px;margin:3px 0;overflow:hidden}.hp i{height:100%;display:block;background:#c5e28d}.replay{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}#seek{width:100%;accent-color:var(--gold);padding:4px;margin-top:10px}.event{padding:12px;text-align:center;background:var(--panel2);color:var(--gold);border-radius:8px;min-height:49px;margin:8px 0;font-weight:650}.log{max-height:280px;overflow:auto;font-size:13px;line-height:1.7}.log div{padding:3px 0;border-bottom:1px solid #3b473f}.tableWrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;margin:12px 0}th,td{padding:6px 9px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}.research summary,summary{cursor:pointer;font-weight:700;font-size:17px}.research textarea{display:block;width:100%;height:220px;resize:vertical;font:13px/1.45 ui-monospace,monospace;margin:12px 0}.researchButtons{display:flex;gap:8px;flex-wrap:wrap}.researchButtons button{font-size:14px}#batchResult{margin-top:12px}a{color:var(--gold)}footer{text-align:center;color:var(--muted);padding:10px 16px 28px;font-size:13px}
+@media(max-width:900px){.roster{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){header{padding:12px}.brand h1{font-size:24px}.record{font-size:12px}main{padding:10px;gap:10px}.panel{padding:12px}.title{gap:6px}h2{font-size:20px}.title p{font-size:13px}.options{grid-template-columns:1fr 1fr}.options label:first-child{grid-column:1/-1}.slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.slot,.slot.empty{min-height:133px;padding:6px}.slot .face{width:38px;height:30px}.slot button{font-size:12px;padding:4px}.actionbar{flex-direction:column;align-items:stretch}.actionbar .primary{width:100%}.roster{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.card{padding:8px;gap:5px}.cardTop{gap:5px}.face{width:38px;height:34px}.name{font-size:15px}.meta{font-size:12px}.pent b{font-size:14px}.skills{min-height:39px;font-size:12px}.board{gap:2px;padding:3px}.cell .token{border:1px solid #fff7;border-radius:4px}.token .face{height:37%;width:65%}.hp{height:3px;margin:2px 0}.token b{font-size:9px}.token small{font-size:8px}.battlehead{font-size:12px}.replay button{padding:7px 9px}.researchButtons{gap:5px}}
+#deployment{margin-top:13px;border-top:1px solid var(--line);padding-top:10px}.setupBoard{max-width:560px;margin:9px auto 0}.setupBoard .cell{padding:0;min-width:0}.setupBoard .cell:disabled{opacity:1;cursor:default}.setupBoard .cell.deploy{border-color:#c8d694;background:#a0aa78}.setupBoard .cell.deploy:hover{outline:2px solid white;outline-offset:-2px}.setupBoard .cell.selected{outline:3px solid #f6db9a;outline-offset:-2px;z-index:1}.station{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px auto 0;max-width:560px;font-size:14px;color:var(--muted)}.record{display:flex;align-items:center;gap:5px}.record button{font-size:12px;padding:4px 6px}@media(max-width:650px){.station{font-size:12px}.station button{font-size:12px}.record{flex-direction:column;align-items:flex-end}.setupBoard .token .face{height:55%}}
+</style></head>
+<body>
+<header><div class="brand"><span class="crest">猫</span><div><h1>TrustCat <small>0.2</small></h1><p>戰國貓武將 · 戰術演武</p></div></div><div class="record"><span id="record">戰績 0勝 0敗 0和</span><button id="clearRecord" class="secondary">清除</button></div></header>
+<main>
+<section id="setup" class="panel">
+  <div class="title"><div><h2>布陣出征</h2><p>選擇關卡，組出隊伍，再觀看全自動戰鬥。</p></div><button id="quick" class="secondary">還原推薦隊</button></div>
+  <div class="options"><label>戰場<select id="stage"></select></label><label>陣形<select id="formation"></select></label><label>天候<select id="weather"><option value="clear">晴天</option><option value="rain">雨天</option></select></label></div>
+  <div id="enemy" class="enemy"></div>
+  <div class="sectionHead"><h3>出戰隊伍</h3><strong id="cost">Cost 10 / 10</strong></div>
+  <div id="team" class="slots"></div>
+  <div class="actionbar"><div id="message" role="status">選中武將可調整技能；點主將按鈕指定統帥。</div><button id="fight" class="primary">出征</button></div>
+  <details id="deployment" open><summary>戰前站位</summary><p>點選我方藍色武將，再點左側空格移動；點另一名我方武將可交換。敵方紅色位置供參考。</p><div id="setupBoard" class="board setupBoard"></div><div class="station"><span id="stationHint">請選擇我方武將。</span><button id="resetPosition" class="secondary">恢復陣形預設</button></div></details>
+</section>
+<section id="battle" class="panel" hidden>
+  <div class="title"><div><h2 id="battleTitle">戰鬥開始！</h2><p id="resultline"></p></div><button id="back" class="secondary">重新布陣</button></div>
+  <div class="battlehead"><div id="leftScore" class="blueText"></div><span id="round">回合 0</span><div id="rightScore" class="redText"></div></div>
+  <div id="board" class="board"></div>
+  <div class="replay"><button id="prev" aria-label="上一步">◀</button><button id="play">暫停</button><button id="next" aria-label="下一步">▶</button><button id="skip">看結果</button><select id="speed" aria-label="播放速度"><option value="550">1×</option><option value="220" selected>2×</option><option value="85">5×</option></select></div>
+  <input id="seek" type="range" min="0" max="0" value="0" aria-label="重播進度">
+  <div id="event" class="event" role="status"></div>
+  <div id="battleSummary" hidden><h3>戰報</h3><div id="summary"></div><button id="rematch" class="primary">再次挑戰</button></div>
+  <details><summary>完整戰鬥紀錄</summary><div id="log" class="log"></div></details>
+</section>
+<section class="panel" id="rosterPanel">
+  <div class="title"><div><h2>武將圖鑑 <span id="rosterCount"></span></h2><p>早期原版資料 · 攻、防、速、德、策與 Cost 保留來源值</p></div><select id="filter" aria-label="兵種篩選"><option value="all">全部兵種</option><option value="infantry">足輕</option><option value="cavalry">騎馬</option><option value="ranged">鐵砲</option></select></div>
+  <div id="roster" class="roster"></div>
+</section>
+<section class="panel" id="detailPanel" hidden><div class="title"><div><h2 id="detailName">武將技能</h2><p id="detailStats"></p></div><button id="closeDetail">關閉</button></div><div id="detailSkills"></div></section>
+<section class="panel research"><details><summary>進階 · 戰鬥研究室（數值與 API）</summary><p>一般玩家不用修改 JSON。實驗者可以自訂兩方能力、技能機率、地圖、規則與 seed；批次模式不播放動畫。</p>
+  <div class="options"><label>Seed（空白為自動）<input id="seed" type="number" min="0" max="4294967295" placeholder="自動"></label><label>批次場數<input id="count" type="number" min="1" max="1000" value="100"></label></div>
+  <textarea id="scenario" spellcheck="false" aria-label="完整配置 JSON"></textarea>
+  <div class="researchButtons"><button id="refresh">載入目前陣容</button><button id="custom">以此 JSON 出征</button><button id="batch">執行批次</button><button id="exportScenario">匯出配置</button><button id="exportResult" disabled>匯出結果</button></div><div id="batchResult" role="status"></div>
+  <p>此為 v0.2 原型：原版公開資料不等於完整官方公式。發動率、傷害公式、部分技能細節及場地皆為可調試作參數。未實作原版卡面、完整技能庫、養成和連線對戰。</p>
+  <p>來源：<a href="https://dude531.pixnet.net/blog/posts/5044965331" target="_blank" rel="noopener">2012 武將表</a> · <a href="https://dude531.pixnet.net/blog/posts/5044989547" target="_blank" rel="noopener">2012 技能表</a> · <a href="https://www.ptt.cc/bbs/nobunyaga/M.1353041916.A.205.html" target="_blank" rel="noopener">兵種數值整理</a> · <a href="https://gvo.wasabii.com.tw/notice/noticeContent.aspx?K=17583" target="_blank" rel="noopener">台版官方陣形與戰場指南</a></p>
+</details></section>
+</main><footer>TrustCat · 非官方研究原型 · 原創棋子與介面</footer>
+<script type="module">
+// Factual early browser-version card values, from the 2012 player compilation.
+// Stats stored unchanged in attack, defense, speed, virtue, strategy order.
+// Historical card names used as references; no original card artwork/text is included.
+const SOURCES={
+ cards:"https://dude531.pixnet.net/blog/posts/5044965331",
+ skills:"https://dude531.pixnet.net/blog/posts/5044989547",
+ taiwanSkills:"https://nodamegumi.pixnet.net/blog/posts/7106882829",
+ mechanics:"https://www.ptt.cc/bbs/nobunyaga/M.1353041916.A.205.html",
+ damageNotes:"https://forum.gamer.com.tw/C.php?bsn=19881&snA=341",
+ rules:"https://gvo.wasabii.com.tw/notice/noticeContent.aspx?K=17583",
+ update:"https://www.gamecity.ne.jp/nobunyaga/news/body_0238.htm",
+ names:"https://www.gamecity.ne.jp/nobunyaga/char.html",
+}
+const CARDS=[
+ [1001,"上杉謙信","極","火","cavalry",3,[97,75,84,77,91],["必殺","一騎驅","鼓舞"]],
+ [1002,"阿市","極","水","infantry",3,[74,84,82,98,73],["小豆袋","活法","迅速"]],
+ [1003,"織田信長","極","火","ranged",3,[96,91,87,62,83],["三段射擊","必殺","雨火繩"]],
+ [1004,"真田幸村","極","火","cavalry",2.5,[94,70,72,75,80],["突擊","真田丸","信義仁"]],
+ [1005,"島津義弘","極","地","cavalry",3,[90,93,79,81,82],["渾身","底力","鼓舞"]],
+ [1006,"武田信玄","極","空","cavalry",3,[91,86,83,81,98],["軍配","突擊","必殺"]],
+ [1007,"伊達政宗","極","風","ranged",3,[91,73,92,85,78],["狙擊","迅速","雨火繩"]],
+ [1010,"濃姬","極","水","ranged",2.5,[81,73,80,84,71],["內助之功","三段射擊","援護射擊"]],
+ [1011,"前田慶次","極","風","infantry",3,[96,82,97,78,67],["連擊","爪磨","反擊"]],
+ [1012,"淺井長政","極","地","cavalry",3,[90,94,83,85,75],["守護","必中","鼓舞"]],
+ [2002,"石田三成","稀","地","ranged",2.5,[67,84,72,63,80],["守護","早合"]],
+ [2003,"雜賀孫市","稀","火","ranged",3,[97,84,75,72,81],["三段射擊","援護射擊","雨火繩"]],
+ [2019,"黑田官兵衛","稀","空","ranged",2.5,[74,62,75,49,92],["焙烙玉"]],
+ [3002,"吉川元春","珍","火","cavalry",1.5,[71,41,43,37,67],["突擊","智勇兼備"]],
+ [3013,"鍋島直茂","珍","地","ranged",2.5,[80,85,75,60,76],["三段射擊","智勇兼備","守護"]],
+ [3014,"寧寧","珍","水","ranged",1.5,[45,45,46,70,50],["內助之功","雨火繩","早合"]],
+ [3015,"森蘭丸","珍","水","infantry",2,[65,47,72,76,70],["治療","信義仁","活法"]],
+ [3027,"片倉小十郎","珍","地","cavalry",2,[67,82,37,60,61],["信義仁"]],
+ [3034,"酒井忠次","珍","地","ranged",2,[61,77,60,55,66],["守護","底力"]],
+ [3038,"陶晴賢","珍","地","cavalry",2,[71,79,69,41,74],["焙烙玉","底力"]],
+ [3046,"丹羽長秀","珍","水","infantry",2,[58,74,54,81,56],["陣中見舞","活法"]],
+].map(([id,name,rarity,element,type,cost,stats,skills])=>({id:String(id),name,rarity,element,type,cost,attack:stats[0],defense:stats[1],speed:stats[2],virtue:stats[3],strategy:stats[4],skills}));
+// Effects paraphrase historical descriptions. All probabilities, coefficients, duration,
+// ranges not specifically documented are provisional TrustCat parameters, not KOEI's formulas.
+const SKILLS={
+ "三段射擊":{kind:"hit",chance:.35,power:.64,hits:3,vsCavalry:1.25,desc:"三次遠程攻擊，對騎馬有利"},
+ "突擊":{kind:"area",chance:.32,power:1.22,radius:1,fieldOnly:true,desc:"平原衝鋒，打擊附近敵人"},
+ "渾身":{kind:"hit",chance:.35,power:1.65,hits:1,accuracy:-.14,desc:"高傷害，命中率稍低"},
+ "狙擊":{kind:"hit",chance:.35,power:1.35,hits:1,range:3,desc:"遠距離重擊"},
+ "連擊":{kind:"hit",chance:.35,power:.84,hits:2,desc:"連續兩次物理攻擊"},
+ "必中":{kind:"hit",chance:.35,power:1.12,hits:1,sure:true,desc:"不可閃避的物理攻擊"},
+ "焙烙玉":{kind:"magic",chance:.38,power:1.4,range:3,radius:1,desc:"依策計算的範圍術攻"},
+ "守護":{kind:"guard",chance:.50,range:1,mult:.82,desc:"有機率替鄰近友軍承傷"},
+ "信義仁":{kind:"guard",chance:.58,range:1,mult:.78,defense:1.1,desc:"增防並替鄰近友軍承傷"},
+ "援護射擊":{kind:"cover",chance:.25,range:2,power:.65,desc:"有機率對攻擊低兵力友軍的敵人還擊"},
+ "治療":{kind:"heal",chance:.72,power:1.9,range:2,desc:"回復一名友軍"},
+ "內助之功":{kind:"heal",chance:.68,power:1.45,range:2,radius:1,desc:"回復自身與鄰近友軍"},
+ "陣中見舞":{kind:"heal",chance:.68,power:1.65,range:2,radius:1,desc:"回復附近友軍"},
+ "小豆袋":{kind:"heal",chance:.66,power:1.25,range:9,all:true,strategyBuff:1.12,desc:"全隊回復兵力並短暫增策"},
+ "活法":{kind:"passive",heal:1.25,desc:"增加回復量"},
+ "必殺":{kind:"passive",crit:.12,desc:"提高暴擊威力與機會（本版採機率）"},
+ "迅速":{kind:"passive",speed:1.15,desc:"提升行動速度"},
+ "早合":{kind:"passive",attack:1.08,speed:1.08,desc:"提高攻擊與速度"},
+ "雨火繩":{kind:"passive",rain:true,desc:"減少鐵砲雨天劣勢"},
+ "智勇兼備":{kind:"passive",attack:1.12,strategy:1.12,desc:"增攻與增策"},
+ "真田丸":{kind:"passive",attack:1.12,defense:1.12,desc:"增攻與增防"},
+ "底力":{kind:"passive",lowDefense:1.25,desc:"兵力低時提升防禦"},
+ "一騎驅":{kind:"buff",chance:.46,self:true,attack:1.25,defense:1.1,desc:"暫時增攻，降低足輕對自身傷害（本版近似增防）"},
+ "爪磨":{kind:"buff",chance:.45,self:true,attack:1.22,desc:"暫時提高自身攻擊"},
+ "鼓舞":{kind:"buff",chance:.35,range:2,attack:1.12,defense:1.1,strategy:1.1,desc:"提升鄰近友軍能力"},
+ "軍配":{kind:"buff",chance:.40,range:2,strategy:1.23,desc:"短暫增策（本版近似）"},
+ "反擊":{kind:"counter",chance:.28,power:.7,desc:"近戰受擊後機率反擊"},
+};
+const TYPES={infantry:{name:"足輕",move:2,range:1,initiative:0},cavalry:{name:"騎馬",move:4,range:1,initiative:200},ranged:{name:"鐵砲",move:2,range:2,initiative:-200}};
+const MAPS={
+ plain:{name:"平原",terrain:"plain",width:9,height:7,tiles:[{x:4,y:0,kind:"blocked"},{x:4,y:6,kind:"blocked"}]},
+ mountain:{name:"山岳",terrain:"mountain",width:9,height:7,tiles:[{x:4,y:0,kind:"blocked"},{x:4,y:1,kind:"blocked"},{x:3,y:2,kind:"forest"},{x:5,y:4,kind:"forest"},{x:4,y:5,kind:"blocked"},{x:4,y:6,kind:"blocked"}]},
+};
+const FORMATIONS={
+ offense:{name:"攻擊陣",attack:1.1,defense:1,positions:[[1,3],[2,2],[2,4],[1,1],[1,5]]},
+ defense:{name:"守備陣",attack:1,defense:1.1,positions:[[0,3],[1,3],[1,2],[1,4],[2,3]]},
+ raid:{name:"奇襲陣",attack:1,defense:1,positions:[[1,3],[2,1],[2,5],[0,2],[0,4]]},
+};
+const ENEMIES=[
+ {name:"入門・山道賊兵",ids:["3002","3015","3034","3046","3014"],formation:"offense",map:"plain",weather:"clear"},
+ {name:"中級・足輕守備",ids:["1011","3015","3034","3046"],formation:"defense",map:"mountain",weather:"rain"},
+ {name:"進階・鐵砲隊",ids:["1003","3013","3027","3014"],formation:"offense",map:"plain",weather:"clear"},
+ {name:"進階・騎馬隊",ids:["1006","1004","3027","3046"],formation:"raid",map:"plain",weather:"rain"},
+];
+const DEFAULT_TEAM=["1003","3027","3014","3002","3015"];
+const DEFAULT_RULES_V2={hp:1000,maxRounds:18,damageScale:2.8,defenseScale:1.15,magicScale:2.4,magicDefense:0.7,minDamage:15,variance:.12,baseHit:.88,minHit:.55,maxHit:.98,speedHitFactor:.004,critChance:.08,critMultiplier:1.5,guardHpThreshold:.95,healThreshold:.76,buffTurns:3,plainCavalry:1.2,mountainInfantry:1.2,clearRanged:1.2,rainRanged:.85,forestDamage:.85};
+
+const VERSION="0.2.0";
+const copy=x=>JSON.parse(JSON.stringify(x));
+const d=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y), clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), key=(x,y)=>x+","+y, alive=u=>u.hp>0, cmp=(a,b)=>a<b?-1:a>b?1:0;
+function check(ok,msg){if(!ok)throw new Error(msg);}
+function number(v,lo,hi,label,int=false){check(Number.isFinite(v)&&v>=lo&&v<=hi&&(!int||Number.isInteger(v)),label+" 數值無效");}
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function makeScenario({team=DEFAULT_TEAM,enemy=0,captain=team[0],formation="defense",map,weather,loadouts={},seed}={}){
+ const foe=ENEMIES[enemy];check(foe,"關卡不存在");check(FORMATIONS[formation],"陣形不存在");check(Array.isArray(team)&&team.includes(captain),"主將必須在隊伍裡");
+ const board=copy(MAPS[map??foe.map]);check(board,"地圖不存在");
+ function makeTeam(ids,side,captainId,formation,name){
+  const f=FORMATIONS[formation];const order=[captainId,...ids.filter(id=>id!==captainId)];check(new Set(ids).size===ids.length,"同卡不可重複");
+  return {name,formation,attackMultiplier:f.attack,defenseMultiplier:f.defense,units:order.map((id,i)=>{
+   const c=CARDS.find(c=>c.id===id);check(c,"武將不存在: "+id);const [x,y]=f.positions[i]??[];
+   const selected=side===0?(loadouts[id]??c.skills):c.skills;
+   check(Array.isArray(selected)&&selected.every(s=>c.skills.includes(s)),"技能未在該武將資料");
+   return {...copy(c),cardId:c.id,id:(side===0?"a":"b")+c.id,captain:id===captainId,x:side===0?x:board.width-1-x,y,skills:[...selected],move:TYPES[c.type].move,range:TYPES[c.type].range,maxHp:1000};
+  })};
+ }
+ return {version:2,board,weather:weather??foe.weather,rules:copy(DEFAULT_RULES_V2),skillDefinitions:copy(SKILLS),teams:[makeTeam(team,0,captain,formation,"我方"),makeTeam(foe.ids,1,foe.ids[0],foe.formation,foe.name)]};
+}
+function validate(s){
+ check(s&&s.version===2,"需要 version:2 的 scenario");
+ s=copy(s);const r=s.rules={...DEFAULT_RULES_V2,...s.rules},b=s.board;check(b&&["plain","mountain"].includes(b.terrain)&&Array.isArray(b.tiles),"地圖無效");
+ number(b.width,3,20,"width",true);number(b.height,3,20,"height",true);
+ check(["clear","rain"].includes(s.weather),"天氣無效");
+ for(const k of ["hp","maxRounds","minDamage","buffTurns"])number(r[k],1,k==="hp"?10000:k==="maxRounds"?100:1000,k,true);
+ for(const k of ["damageScale","defenseScale","magicScale","magicDefense","critMultiplier","plainCavalry","mountainInfantry","clearRanged","rainRanged","forestDamage"])number(r[k],0,10,k);
+ for(const k of ["variance","baseHit","minHit","maxHit","critChance","guardHpThreshold","healThreshold","speedHitFactor"])number(r[k],0,1,k);
+ check(r.minHit<=r.maxHit,"命中率上限小於下限");const tiles=new Map();
+ for(const t of b.tiles){number(t.x,0,b.width-1,"tile x",true);number(t.y,0,b.height-1,"tile y",true);check(["blocked","forest"].includes(t.kind)&&!tiles.has(key(t.x,t.y)),"地形無效或重複");tiles.set(key(t.x,t.y),t.kind);}
+ s.skillDefinitions={...copy(SKILLS),...s.skillDefinitions};const defs=s.skillDefinitions;
+ check(typeof defs==="object","技能定義無效");
+ for(const [name,k] of Object.entries(defs)){
+  check(k&&["hit","area","magic","guard","cover","heal","passive","buff","counter"].includes(k.kind),"技能種類無效: "+name);
+  if(k.kind!=="passive")number(k.chance,0,1,name+" chance");
+  for(const p of ["power","defense","attack","strategy","speed","heal","lowDefense","mult","vsCavalry","strategyBuff"])if(k[p]!==undefined)number(k[p],0,10,name+" "+p);
+  for(const p of ["range","radius","hits"])if(k[p]!==undefined)number(k[p],p==="radius"?0:1,20,name+" "+p,true);
+  if(k.accuracy!==undefined)number(k.accuracy,-1,1,name+" accuracy");
+  if(k.crit!==undefined)number(k.crit,0,1,name+" crit");
+  if(["hit","area","magic","heal","cover","counter"].includes(k.kind))check(k.power!==undefined,name+" 需要 power");
+ }
+ check(Array.isArray(s.teams)&&s.teams.length===2,"必須兩隊");
+ const ids=new Set(),locations=new Set();
+ for(const t of s.teams){
+  check(typeof t.name==="string"&&Array.isArray(t.units)&&t.units.length>=1&&t.units.length<=5,"隊伍必須 1–5 名");
+  number(t.attackMultiplier??1,0,10,"陣型攻擊倍率");number(t.defenseMultiplier??1,0,10,"陣型防禦倍率");
+  const cardIds=new Set();let cost=0,heads=0;
+  for(const u of t.units){
+   check(typeof u.id==="string"&&typeof u.name==="string"&&!ids.has(u.id),"武將 ID 重複");ids.add(u.id);
+   check(!cardIds.has(u.cardId??u.id),"同卡不可重複");cardIds.add(u.cardId??u.id);
+   check(TYPES[u.type]&&["火","地","風","水","空"].includes(u.element),"兵種或屬性無效");
+   check(typeof u.captain==="boolean","主將標記無效");heads+=Number(u.captain);number(u.cost,.5,10,"cost");cost+=u.cost;
+   for(const stat of ["attack","defense","speed","virtue","strategy"])number(u[stat],0,1000,stat,true);
+   u.maxHp??=r.hp;number(u.maxHp,1,10000,"maxHp",true);number(u.move,0,10,"move",true);number(u.range,1,10,"range",true);
+   number(u.x,0,b.width-1,"x",true);number(u.y,0,b.height-1,"y",true);
+   check(!locations.has(key(u.x,u.y))&&tiles.get(key(u.x,u.y))!=="blocked","起點重複或阻擋");locations.add(key(u.x,u.y));
+   check(Array.isArray(u.skills)&&u.skills.length<=3&&new Set(u.skills).size===u.skills.length&&u.skills.every(n=>Object.hasOwn(defs,n)),"只能配置 0–3 個不同已定義技能");
+  }
+  check(cost<=10&&heads===1,"Cost 不超過 10 且恰好一位主將");
+ }
+ return s;
+}
+function path(actor,units,board,tiles,goal){
+ const occupied=new Set(units.filter(u=>alive(u)&&u.id!==actor.id).map(u=>key(u.x,u.y))),queue=[{x:actor.x,y:actor.y,path:[]}],seen=new Set([key(actor.x,actor.y)]);
+ for(let i=0;i<queue.length;i++){const p=queue[i];if(goal(p))return p.path;for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
+  const x=p.x+dx,y=p.y+dy,k=key(x,y);if(x<0||y<0||x>=board.width||y>=board.height||seen.has(k)||occupied.has(k)||tiles.get(k)==="blocked")continue;seen.add(k);queue.push({x,y,path:[...p.path,{x,y}]});
+ }}return null;
+}
+function simulateV2(raw,{seed=1,trace=true}={}){number(seed,0,4294967295,"seed",true);check(typeof trace==="boolean","trace 無效");return run(validate(raw),seed,trace);}
+function run(s,seed,trace){
+ const r=s.rules,b=s.board,random=rng(seed),tiles=new Map(b.tiles.map(t=>[key(t.x,t.y),t.kind])),defs=s.skillDefinitions;
+ const units=s.teams.flatMap((t,side)=>t.units.map(u=>({...u,side,hp:u.maxHp,buffs:{},damage:0,healing:0,actions:0,moves:0,intercepts:0,misses:0,skillActivations:0,skillCounts:{}})));
+ const events=trace?[]:undefined;
+ const snap=()=>units.map(({id,cardId,side,name,type,element,captain,x,y,hp,maxHp,buffs})=>({id,cardId,side,name,type,element,captain,x,y,hp,maxHp,buffs:copy(buffs)}));
+ const initial=trace?snap():undefined;
+ let round=0,turns=0,winner=null,reason="round_limit";
+ const emit=(kind,a,extra={})=>{if(trace)events.push({index:events.length,round,kind,actor:a?.id??null,...extra,state:snap()});};
+ const friends=a=>units.filter(u=>alive(u)&&u.side===a.side), foes=a=>units.filter(u=>alive(u)&&u.side!==a.side);
+ const captain=side=>units.find(u=>u.side===side&&u.captain);
+ const skills=(a,kind)=>a.skills.map(name=>({name,...defs[name]})).filter(k=>k.kind===kind);
+ function stat(a,name){let v=a[name];for(const k of skills(a,"passive"))v*=k[name]??1;for(const k of skills(a,"guard"))v*=k[name]??1;if(name==="attack")v*=s.teams[a.side].attackMultiplier??1;if(name==="defense"){v*=s.teams[a.side].defenseMultiplier??1;if(a.hp/a.maxHp<.3)for(const k of skills(a,"passive"))v*=k.lowDefense??1;}if(a.buffs[name])v*=a.buffs[name].factor;return v;}
+ function chance(a,k){if(k.chance===0||k.chance===1)return k.chance;return clamp(k.chance+(stat(a,"strategy")-65)*.001+(a.element==="空"?.06:0)+(k.kind==="heal"&&a.element==="水"&&a.cost>=2?.08:0),0,1);}
+ function use(a,k){a.skillActivations++;a.skillCounts[k.name]=(a.skillCounts[k.name]??0)+1;emit("skill",a,{skill:k.name??null});}
+ function buff(a,name,factor){if(factor)a.buffs[name]={factor,expires:round+r.buffTurns};}
+ function move(a,goal){if(a.moved||!a.move)return false;const p=path(a,units,b,tiles,goal);const steps=p?.slice(0,Math.max(1,a.type==="cavalry"&&b.terrain==="mountain"?a.move-2:a.move)+(a.element==="風"?1:0));if(!steps?.length)return false;const from={x:a.x,y:a.y};Object.assign(a,steps.at(-1));a.moves+=steps.length;a.moved=true;emit("move",a,{from,path:steps});return true;}
+ function terrain(a){if(a.type==="cavalry"&&b.terrain==="plain")return r.plainCavalry;if(a.type==="infantry"&&b.terrain==="mountain")return r.mountainInfantry;if(a.type==="ranged"){if(s.weather==="clear")return r.clearRanged;if(skills(a,"passive").some(k=>k.rain))return 1;return r.rainRanged;}return 1;}
+ function damage(a,target,k={},reaction=false){
+  if(!alive(a)||!alive(target))return;
+  const physical=k.kind!=="magic";
+  if(physical&&!k.sure){let hit=clamp(r.baseHit+(stat(a,"speed")-stat(target,"speed"))*r.speedHitFactor+(a.element==="風"?.05:0)-(target.element==="風"?.05:0)+(k.accuracy??0),r.minHit,r.maxHit);if(random()>=hit){a.misses++;emit("miss",a,{target:target.id,skill:k.name??null});return;}}
+  const intended=target;let guard=null;
+  if(physical&&!reaction&&k.kind!=="area"){
+   for(const g of friends(target).filter(u=>u.id!==target.id).sort((x,y)=>d(x,target)-d(y,target)||cmp(x.id,y.id))){
+    const gs=skills(g,"guard").find(sk=>d(g,target)<=(sk.range??1));
+    if(gs&&target.hp/target.maxHp<=r.guardHpThreshold&&random()<chance(g,gs)){guard=gs;target=g;g.intercepts++;use(g,gs);emit("intercept",g,{target:intended.id,attacker:a.id});break;}
+   }
+  }
+  let base=physical?stat(a,"attack")*r.damageScale*terrain(a)-stat(target,"defense")*r.defenseScale:stat(a,"strategy")*r.magicScale-stat(target,"strategy")*r.magicDefense;
+  if(physical&&k.name)base+=(stat(a,"strategy")-stat(target,"strategy"))*.25;
+  let amount=Math.max(r.minDamage,base*(k.power??1)*(target.type==="cavalry"?(k.vsCavalry??1):1));
+  let critical=physical&&random()<clamp(r.critChance+(a.element==="風"?.05:0)+skills(a,"passive").reduce((sum,x)=>sum+(x.crit??0),0),0,.75);
+  if(critical)amount*=r.critMultiplier;
+  amount*=1+(random()*2-1)*r.variance;
+  if(tiles.get(key(target.x,target.y))==="forest")amount*=r.forestDamage;
+  if(guard)amount*=guard.mult??1;
+  amount=Math.min(target.hp,Math.max(r.minDamage,Math.round(amount)));target.hp-=amount;a.damage+=amount;
+  emit(physical?"attack":"magic",a,{target:target.id,intended:intended.id,amount,skill:k.name??null,critical});
+  if(!alive(target))emit("ko",target,{attacker:a.id});
+  // Reactions are single-layer; captain KO ends immediately, no chain reactions.
+  if(reaction||!alive(captain(0))||!alive(captain(1))||!alive(target))return;
+  if(d(a,target)===1){const c=skills(target,"counter").find(x=>random()<chance(target,x));if(c){use(target,c);damage(target,a,c,true);}}
+  if(!alive(a)||!alive(captain(0))||!alive(captain(1)))return;
+  if(intended.hp/intended.maxHp<.4){for(const g of friends(intended).filter(x=>x.id!==intended.id)){
+   const c=skills(g,"cover").find(x=>d(g,a)<=(x.range??2)&&random()<chance(g,x));if(c){use(g,c);damage(g,a,c,true);break;}
+  }}
+ }
+ function act(a){
+  a.actions++;a.moved=false;
+  // Heal first, but do not waste a turn when no healing target is available.
+  const hurt=()=>friends(a).filter(x=>x.hp/x.maxHp<r.healThreshold).sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp||cmp(x.id,y.id));
+  for(const k of skills(a,"heal")){
+   if(!hurt().length||random()>=chance(a,k))continue;
+   const best=hurt()[0];if(!k.all&&d(a,best)>(k.range??2))move(a,p=>d(p,best)<=(k.range??2));
+   if(!k.all&&d(a,best)>(k.range??2))continue;
+   const targets=k.all?friends(a):k.radius!==undefined?friends(a).filter(u=>d(u,a)<=(k.range??2)): [best];
+   if(!targets.some(t=>t.hp<t.maxHp))continue;
+   use(a,k);for(const t of targets){const amount=Math.min(t.maxHp-t.hp,Math.round(stat(a,"virtue")*k.power*(1+stat(a,"strategy")/300)*skills(a,"passive").reduce((v,x)=>v*(x.heal??1),1)));if(amount>0){t.hp+=amount;a.healing+=amount;emit("heal",a,{target:t.id,amount,skill:k.name??null});}if(k.strategyBuff)buff(t,"strategy",k.strategyBuff);}return;
+  }
+  for(const k of skills(a,"buff")){
+   if(random()>=chance(a,k))continue;
+   const ts=k.self?[a]:friends(a).filter(t=>d(a,t)<=(k.range??2));
+   const fields=["attack","defense","strategy"].filter(field=>k[field]!==undefined);
+   if(!ts.some(t=>fields.some(f=>!t.buffs[f])))continue;
+   use(a,k);for(const t of ts)for(const field of fields)buff(t,field,k[field]);emit("buff",a,{targets:ts.map(t=>t.id),skill:k.name??null,fields});return;
+  }
+  // A defensive guard attempts to stay near the captain; other formations advance normally.
+  const guarding=skills(a,"guard").length&&s.teams[a.side].formation==="defense"&&!a.captain;
+  if(guarding&&d(a,captain(a.side))>1)move(a,p=>d(p,captain(a.side))===1);
+  const opponents=foes(a).sort((x,y)=>d(a,x)-d(a,y)||x.hp-y.hp||cmp(x.id,y.id));
+  let k=a.skills.map(name=>({name,...defs[name]})).find(sk=>["hit","area","magic"].includes(sk.kind)&&(!sk.fieldOnly||b.terrain==="plain")&&random()<chance(a,sk));
+  let range=k?.range??a.range;
+  let target=opponents.find(t=>d(a,t)<=range);
+  if(!target&&!guarding){
+   for(const t of opponents){if(path(a,units,b,tiles,p=>d(p,t)<=range)!==null){move(a,p=>d(p,t)<=range);break;}}
+   target=foes(a).filter(t=>d(a,t)<=range).sort((x,y)=>d(a,x)-d(a,y)||x.hp-y.hp||cmp(x.id,y.id))[0];
+  }
+  if(!target){emit("wait",a,{reason:"no_target"});return;}
+  if(k){use(a,k);if(k.kind==="magic"||k.kind==="area"){for(const t of foes(a).filter(u=>d(u,target)<=(k.radius??1))){damage(a,t,k);if(!alive(captain(0))||!alive(captain(1))||!alive(a))break;}}else for(let n=0;n<(k.hits??1)&&alive(target)&&alive(a)&&alive(captain(0))&&alive(captain(1));n++)damage(a,target,k);}
+  else damage(a,target);
+ }
+ for(round=1;round<=r.maxRounds;round++){
+  for(const u of units)for(const [name,v] of Object.entries(u.buffs))if(v.expires<=round)delete u.buffs[name];
+  const order=units.filter(alive).map(u=>({u,tie:random(),priority:TYPES[u.type].initiative+stat(u,"speed")+({"風":25,"空":15,"水":0,"火":-10,"地":-20}[u.element])})).sort((a,b)=>b.priority-a.priority||a.tie-b.tie||cmp(a.u.id,b.u.id));
+  emit("round",null,{order:order.map(x=>x.u.id)});
+  for(const {u} of order){if(!alive(u))continue;turns++;act(u);if(!alive(captain(0))||!alive(captain(1))){winner=alive(captain(0))?0:alive(captain(1))?1:null;reason="captain_ko";break;}}
+  if(reason!=="round_limit")break;
+ }
+ round=Math.min(round,r.maxRounds);emit("end",null,{winner,reason});
+ return {engineVersion:VERSION,seed,winner,reason,rounds:round,turns,weather:s.weather,teams:s.teams.map((t,side)=>({name:t.name,survivors:units.filter(u=>u.side===side&&alive(u)).length,remainingHp:units.filter(u=>u.side===side).reduce((sum,u)=>sum+u.hp,0)})),metrics:units.map(({id,cardId,side,name,hp,maxHp,damage,healing,actions,moves,intercepts,misses,skillActivations,skillCounts})=>({id,cardId,side,name,hp,maxHp,damage,healing,actions,moves,intercepts,misses,skillActivations,skillCounts})),...(trace?{initial,events,board:b}:{})};
+}
+function batchV2(raw,{seed=1,count=100}={}){
+ number(seed,0,4294967295,"seed",true);number(count,1,10000,"count",true);const s=validate(raw),wins=[0,0],outcomes=[];let draws=0,rounds=0;
+ const totals=s.teams.flatMap((t,side)=>t.units.map(u=>({id:u.id,side,name:u.name,damage:0,healing:0,intercepts:0,misses:0,skillActivations:0,survives:0,skillCounts:{}})));
+ for(let i=0;i<count;i++){const a=run(s,(seed+i)>>>0,false);if(a.winner===null)draws++;else wins[a.winner]++;rounds+=a.rounds;outcomes.push({seed:a.seed,winner:a.winner,rounds:a.rounds,reason:a.reason});
+  a.metrics.forEach((m,j)=>{const t=totals[j];for(const f of ["damage","healing","intercepts","misses","skillActivations"])t[f]+=m[f];t.survives+=Number(m.hp>0);for(const [k,n] of Object.entries(m.skillCounts))t.skillCounts[k]=(t.skillCounts[k]??0)+n;});
+ }
+ return {engineVersion:VERSION,seed,count,wins,draws,winRates:wins.map(n=>n/count),drawRate:draws/count,meanRounds:rounds/count,units:totals.map(t=>({...t,meanDamage:t.damage/count,meanHealing:t.healing/count,survivalRate:t.survives/count})),outcomes};
+}
+
+
+{
+const $=id=>document.getElementById(id),elem=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+const lookup=id=>CARDS.find(c=>c.id===id),costOf=ids=>ids.reduce((n,id)=>n+lookup(id).cost,0);
+let team=[...DEFAULT_TEAM],captain=team[0],loadouts={},placements={},stationId=null,detailId=null,result=null,lastResult=null,battleScenario=null,index=0,timer=null,counted=false,busy=false,record={wins:0,losses:0,draws:0};
+try{const saved=JSON.parse(localStorage.getItem("trustcat-v2-record")??"null");if(saved)record=saved;}catch{}
+function drawRecord(){$("record").textContent="戰績 "+record.wins+"勝 "+record.losses+"敗 "+record.draws+"和";}drawRecord();
+function say(t,error=false){$("message").textContent=t;$("message").classList.toggle("error",error);}
+function face(c){const el=elem("div","face");const color={"火":"#d58d69","地":"#b0a97c","風":"#a7c0ab","水":"#92b9d4","空":"#d2b7dc"}[c.element]??"#c8c6b0";el.innerHTML='<svg viewBox="0 0 64 54" aria-hidden="true"><path d="M10 23 7 3 25 15 Q32 12 39 15 L57 3 54 23 Q63 46 45 51 Q32 54 19 51 Q1 46 10 23Z" fill="'+color+'" stroke="#202b27" stroke-width="2"/><path d="M9 25 Q32 13 55 25 L52 32 Q32 23 12 32Z" fill="#25332f"/><path d="M15 32 23 34 M41 34 49 32" stroke="#26312a" stroke-width="2.8" stroke-linecap="round"/><path d="M30 40 34 40 32 43Z" fill="#37433b"/><path d="M26 45 Q29 48 32 44 Q35 48 38 45" fill="none" stroke="#37433b" stroke-width="1.5" stroke-linecap="round"/><circle cx="32" cy="22" r="4" fill="#e2c079"/></svg>';return el;}
+function button(t,fn,cls=""){const b=elem("button",cls,t);b.type="button";b.onclick=fn;return b;}
+function choices(select,arr){for(const [value,label] of arr){const o=elem("option","",label);o.value=value;select.append(o);}}
+choices($("stage"),ENEMIES.map((e,i)=>[i,e.name]));choices($("formation"),Object.entries(FORMATIONS).map(([id,f])=>[id,f.name]));$("formation").value="defense";
+function current(){const s=makeScenario({team,captain,enemy:Number($("stage").value),formation:$("formation").value,weather:$("weather").value,loadouts});for(const u of s.teams[0].units)if(placements[u.cardId])Object.assign(u,placements[u.cardId]);return s;}
+function resetPositions(){placements={};stationId=null;}
+function renderDeployment(){
+ const grid=$("setupBoard");grid.replaceChildren();
+ if(!team.length){grid.append(elem("p","","加入武將後可以配置站位。"));return;}
+ const s=current(),b=s.board;grid.style.gridTemplateColumns="repeat("+b.width+",minmax(0,1fr))";
+ const us=s.teams.flatMap((t,side)=>t.units.map(u=>({...u,side,hp:u.maxHp})));
+ for(let y=0;y<b.height;y++)for(let x=0;x<b.width;x++){
+  const u=us.find(u=>u.x===x&&u.y===y),kind=b.tiles.find(t=>t.x===x&&t.y===y)?.kind??"";
+  const c=elem("button","cell "+kind+(x<=2&&kind!=="blocked"?" deploy":"")+(u?.cardId===stationId&&u?.side===0?" selected":""));c.type="button";
+  c.setAttribute("aria-label",u?(u.side?"敵方 ":"我方 ")+u.name:"座標 "+x+","+y);
+  if(u){const t=elem("div","token "+(u.side?"red":""));t.append(face(u),elem("b","",(u.captain?"♛":"")+u.name));c.append(t);}
+  c.disabled=kind==="blocked"||x>2||u?.side===1;
+  c.onclick=()=>{
+   if(!stationId){if(u?.side===0)stationId=u.cardId;renderDeployment();return;}
+   const selected=s.teams[0].units.find(z=>z.cardId===stationId);
+   if(u?.id===selected.id){stationId=null;renderDeployment();return;}
+   if(u?.side===0)placements[u.cardId]={x:selected.x,y:selected.y};
+   placements[stationId]={x,y};stationId=null;renderDeployment();syncJSON();say("已更新站位，可用相同 seed 重新挑戰。");
+  };
+  grid.append(c);
+ }
+ $("stationHint").textContent=stationId?"已選擇 "+lookup(stationId).name+" · 點選目的格":"請選擇我方武將。";
+}
+function syncJSON(){try{$("scenario").value=JSON.stringify(current(),null,2);}catch{}}
+function pct(n){return (100*n).toFixed(1)+"%";}
+function enemyInfo(){const e=ENEMIES[Number($("stage").value)];$("enemy").textContent=e.name+"｜"+MAPS[e.map].name+"｜敵方 "+e.ids.map(id=>lookup(id).name).join("、")+"｜Cost "+costOf(e.ids);}
+function renderTeam(){
+ $("cost").textContent="Cost "+costOf(team)+" / 10";
+ $("team").replaceChildren();
+ for(let i=0;i<5;i++){
+  const order=captain?[captain,...team.filter(t=>t!==captain)]:team; const id=order[i],c=lookup(id);const slot=elem("div","slot"+(!c?" empty":captain===id?" captain":""));
+  if(!c){slot.append(elem("span","","＋ 空位"));$("team").append(slot);continue;}
+  const f=face(c);f.onclick=()=>showDetails(id);slot.append(f,elem("b","",(captain===id?"♛ ":"")+c.name),elem("span","meta",c.element+" · "+TYPES[c.type].name+" · "+c.cost));
+  const row=elem("div","buttons");const cap=button(captain===id?"主將":"設主將",()=>{captain=id;resetPositions();renderSetup();});cap.disabled=captain===id;const del=button("移除",()=>remove(id));row.append(cap,del,button("技能",()=>showDetails(id)));slot.append(row);$("team").append(slot);
+ }
+ $("fight").disabled=!team.length||costOf(team)>10||busy;
+}
+function remove(id){team=team.filter(x=>x!==id);resetPositions();if(captain===id)captain=team[0];if(detailId===id)closeDetails();renderSetup();say("已移除 "+lookup(id).name);}
+function add(id){if(team.includes(id))return;if(team.length>=5){say("隊伍已滿，先移除一名。",true);return;}if(costOf(team)+lookup(id).cost>10){say("超過 Cost 10，請先移除其他武將。",true);return;}team.push(id);captain??=id;resetPositions();renderSetup();say("已加入 "+lookup(id).name);}
+function renderRoster(){
+ const list=CARDS.filter(c=>$("filter").value==="all"||c.type===$("filter").value);$("rosterCount").textContent="· "+CARDS.length+" 名";$("roster").replaceChildren();
+ for(const c of list){
+  const card=elem("article","card"+(team.includes(c.id)?" inTeam":""));const top=elem("div","cardTop"),title=elem("div");title.append(elem("div","name",c.name),elem("div","meta",c.rarity+" · "+c.element+" · "+TYPES[c.type].name+" · "+c.cost));top.append(face(c),title);card.append(top);
+  const pent=elem("div","pent");for(const [k,l] of [["attack","攻"],["defense","防"],["speed","速"],["virtue","德"],["strategy","策"]]){const n=elem("span","",l);n.append(elem("b","",c[k]));pent.append(n);}card.append(pent,elem("div","skills",c.skills.join(" · ")));
+  const bs=elem("div","cardButtons"),joined=team.includes(c.id);bs.append(button("詳情",()=>showDetails(c.id)),button(joined?"移除":"加入",()=>joined?remove(c.id):add(c.id)));card.append(bs);$("roster").append(card);
+ }
+}
+function renderSetup(){renderTeam();renderRoster();enemyInfo();renderDeployment();syncJSON();}
+function closeDetails(){detailId=null;$("detailPanel").hidden=true;}
+function showDetails(id){
+ detailId=id;const c=lookup(id),chosen=loadouts[id]??c.skills;$("detailName").textContent=c.name+" · "+c.rarity+" "+c.element+" · Cost "+c.cost;$("detailStats").textContent="攻 "+c.attack+" / 防 "+c.defense+" / 速 "+c.speed+" / 德 "+c.virtue+" / 策 "+c.strategy;
+ $("detailSkills").replaceChildren();for(const n of c.skills){const row=elem("label","skillRow"),input=elem("input");input.type="checkbox";input.checked=chosen.includes(n);input.onchange=()=>{const v=new Set(loadouts[id]??c.skills);if(input.checked)v.add(n);else v.delete(n);loadouts[id]=[...v];syncJSON();say("已更新 "+c.name+" 的技能配置。");};const text=elem("div");text.append(elem("strong","",n),elem("p","",SKILLS[n].desc));row.append(input,text);$("detailSkills").append(row);}const info=elem("p","", "勾選要啟用的技能（最多三個，所有列出技能皆屬玩家資料所記載可習得技能；目前無修練前置）。");$("detailSkills").append(info);$("detailPanel").hidden=false;$("detailPanel").scrollIntoView({block:"start",behavior:"smooth"});
+}
+function seed(){const str=$("seed").value;return str===""?Math.floor(Math.random()*4294967296):Number(str);}
+function name(id){return battleScenario?.teams.flatMap(t=>t.units).find(u=>u.id===id)?.name??id??"";}
+function describe(e){
+ if(!e)return "部隊就位。";
+ const a=name(e.actor),t=name(e.target);
+ switch(e.kind){case"round":return "第 "+e.round+" 回合";case"move":return a+" 移動";case"skill":return a+" 發動【"+e.skill+"】";case"attack":return a+" → "+t+"　"+(e.critical?"暴擊！ ":"")+"-"+e.amount;case"magic":return a+" 術攻 "+t+"　-"+e.amount;case"heal":return a+" 治療 "+t+"　+"+e.amount;case"intercept":return a+" 替 "+t+" 擋下攻擊";case"buff":return a+" 提升友軍能力";case"miss":return t+" 閃避了 "+a+" 的攻擊";case"ko":return a+" 退場！";case"wait":return a+" 等待";case"end":return e.winner===0?"勝利！敵方主將退場":e.winner===1?"戰敗！我方主將退場":"平手 · 回合上限";default:return e.kind;}
+}
+function board(state,board,active){
+ const grid=$("board");grid.style.gridTemplateColumns="repeat("+board.width+",minmax(0,1fr))";grid.replaceChildren();
+ for(let y=0;y<board.height;y++)for(let x=0;x<board.width;x++){
+  const at=state.filter(u=>u.x===x&&u.y===y),u=at.find(u=>u.hp>0)??at[0],kind=board.tiles.find(t=>t.x===x&&t.y===y)?.kind??"";
+  const c=elem("div","cell "+kind+(u?.id===active?" active":""));if(u){const tk=elem("div","token "+(u.side?"red":"")+(u.hp?"":" dead"));tk.append(face(u),elem("b","",(u.captain?"♛":"")+u.name));const hp=elem("div","hp"),i=elem("i");i.style.width=(100*u.hp/u.maxHp)+"%";hp.append(i);tk.append(hp,elem("small","",u.hp+"/"+u.maxHp));c.append(tk);c.setAttribute("aria-label",u.name+" 兵力 "+u.hp);}
+  grid.append(c);
+ }
+ for(const [side,id] of [[0,"leftScore"],[1,"rightScore"]]){const us=state.filter(u=>u.side===side);$(id).textContent=(side===0?"我方":"敵方")+" "+us.filter(u=>u.hp>0).length+" 人 · "+us.reduce((n,u)=>n+u.hp,0)+"兵";}
+}
+function pause(){clearInterval(timer);timer=null;$("play").textContent="播放";}
+function play(){if(!result)return;if(index>=result.events.length)index=0;renderReplay();$("play").textContent="暫停";timer=setInterval(()=>{if(index>=result.events.length){pause();return;}index++;renderReplay();},Number($("speed").value));}
+function table(rows){const wrap=elem("div","tableWrap"),t=elem("table"),h=elem("tr");for(const n of ["武將","兵力","傷害","治療","技能","護衛"])h.append(elem("th","",n));t.append(h);for(const m of rows){const tr=elem("tr");for(const v of [m.name,m.hp+"/"+m.maxHp,m.damage,m.healing,m.skillActivations,m.intercepts])tr.append(elem("td","",String(v)));t.append(tr);}wrap.append(t);return wrap;}
+function renderReplay(){
+ const e=index?result.events[index-1]:null,final=index===result.events.length;
+ board(e?e.state:result.initial,result.board,e?.actor);$("seek").value=index;$("round").textContent="回合 "+(e?.round??0)+" · "+index+"/"+result.events.length;$("event").textContent=describe(e);
+ $("battleSummary").hidden=!final;
+ if(final){pause();$("battleTitle").textContent=result.winner===0?"大勝！":result.winner===1?"戰敗":"和局";$("summary").replaceChildren(table(result.metrics));if(!counted){counted=true;record[result.winner===0?"wins":result.winner===1?"losses":"draws"]++;try{localStorage.setItem("trustcat-v2-record",JSON.stringify(record));}catch{}drawRecord();}}
+ else $("battleTitle").textContent="交鋒中";
+}
+function battle(s){
+ pause();try{const v=seed();result=simulateV2(s,{seed:v,trace:true});battleScenario=s;lastResult=result;counted=false;index=0;$("exportResult").disabled=false;
+ $("battle").hidden=false;$("setup").hidden=true;$("rosterPanel").hidden=true;closeDetails();$("seek").max=result.events.length;$("resultline").textContent=s.teams[1].name+" · "+(s.weather==="rain"?"雨天":"晴天")+" · Seed "+v;$("log").replaceChildren();for(const e of result.events){const n=elem("div","",String(e.index+1)+". "+describe(e));n.onclick=()=>{pause();index=e.index+1;renderReplay();};$("log").append(n);}
+ renderReplay();$("battle").scrollIntoView({block:"start"});play();
+ }catch(e){say(e.message,true);$("batchResult").textContent=e.message;}
+}
+function goBack(){pause();$("battle").hidden=true;$("setup").hidden=false;$("rosterPanel").hidden=false;renderSetup();$("setup").scrollIntoView({block:"start"});}
+function download(data,file){const a=elem("a"),URLobj=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.href=URLobj;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(URLobj),1000);}
+$("fight").onclick=()=>{try{battle(current());}catch(e){say(e.message,true);}};
+$("quick").onclick=()=>{team=[...DEFAULT_TEAM];captain=team[0];loadouts={};resetPositions();closeDetails();renderSetup();say("已還原推薦隊。");};
+$("stage").onchange=()=>{$("weather").value=ENEMIES[Number($("stage").value)].weather;resetPositions();renderSetup();};$("formation").onchange=()=>{resetPositions();renderSetup();};$("weather").onchange=syncJSON;$("filter").onchange=renderRoster;$("closeDetail").onclick=closeDetails;
+$("back").onclick=goBack;$("rematch").onclick=()=>battle(battleScenario);$("play").onclick=()=>timer?pause():play();$("prev").onclick=()=>{pause();index=Math.max(0,index-1);renderReplay();};$("next").onclick=()=>{pause();index=Math.min(result.events.length,index+1);renderReplay();};$("skip").onclick=()=>{pause();index=result.events.length;renderReplay();};$("seek").oninput=()=>{pause();index=Number($("seek").value);renderReplay();};$("speed").onchange=()=>{if(timer){pause();play();}};
+$("refresh").onclick=syncJSON;$("custom").onclick=()=>{try{battle(JSON.parse($("scenario").value));}catch(e){$("batchResult").textContent=e.message;}};
+$("batch").onclick=()=>{if(busy)return;busy=true;$("batch").disabled=true;$("batchResult").textContent="模擬中…";setTimeout(()=>{try{const count=Number($("count").value);if(!Number.isInteger(count)||count<1||count>1000)throw new Error("請輸入 1–1000 場");const b=batchV2(JSON.parse($("scenario").value),{seed:seed(),count});lastResult=b;$("exportResult").disabled=false;$("batchResult").textContent="完成 "+b.count+" 場 · 我方勝 "+pct(b.winRates[0])+" · 敵方勝 "+pct(b.winRates[1])+" · 和局 "+pct(b.drawRate)+" · 平均 "+b.meanRounds.toFixed(1)+" 回合";}catch(e){$("batchResult").textContent=e.message;}finally{busy=false;$("batch").disabled=false;}},30);};
+$("exportScenario").onclick=()=>{try{download(JSON.parse($("scenario").value),"trustcat-scenario-v2.json");}catch(e){$("batchResult").textContent=e.message;}};
+$("exportResult").onclick=()=>{if(lastResult)download(lastResult,"trustcat-result-v2.json");};
+$("resetPosition").onclick=()=>{resetPositions();renderDeployment();syncJSON();say("站位已恢復陣形預設。");};
+$("clearRecord").onclick=()=>{record={wins:0,losses:0,draws:0};try{localStorage.setItem("trustcat-v2-record",JSON.stringify(record));}catch{}drawRecord();};
+renderSetup();
+
+}
+
+</script>
+</body></html>
