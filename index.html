@@ -7,13 +7,15 @@
 
 .rosterFilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;align-items:end;margin:12px 0}.rosterFilters label{display:grid;gap:5px;font-size:14px}.rosterFilters input,.rosterFilters select{width:100%;min-width:0}.rosterSearch{grid-column:span 2}.rosterPagination{margin:10px 0}.catalogCoverage{font-size:14px;color:var(--muted,#606a60)}.skillRow label{display:flex;align-items:center;gap:8px}.skillRow input{width:auto}.sourceLink{font-size:13px}.skillRow p{margin:4px 0}.rosterFilters button{min-height:40px}
 @media(max-width:520px){.rosterFilters{grid-template-columns:repeat(2,minmax(0,1fr))}.rosterSearch{grid-column:1/-1}}
+
+.cell.water{background:#92b9d4}.cell.grass{background:#a7c0ab}.cell.rock{background:#a5a19a}.effectBadge{font-size:9px!important;color:#fde6a5;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}.skillRow .sourceLink{margin-right:10px}
 </style></head>
 <body>
-<header><div class="brand"><span class="crest">猫</span><div><h1>TrustCat <small>0.3</small></h1><p>戰國貓武將 · 戰術演武</p></div></div><div class="record"><span id="record">戰績 0勝 0敗 0和</span><button id="clearRecord" class="secondary">清除</button></div></header>
+<header><div class="brand"><span class="crest">猫</span><div><h1>TrustCat <small>0.4</small></h1><p>戰國貓武將 · 戰術演武</p></div></div><div class="record"><span id="record">戰績 0勝 0敗 0和</span><button id="clearRecord" class="secondary">清除</button></div></header>
 <main>
 <section id="setup" class="panel">
   <div class="title"><div><h2>布陣出征</h2><p>選擇關卡，組出隊伍，再觀看全自動戰鬥。</p></div><button id="quick" class="secondary">還原推薦隊</button></div>
-  <div class="options"><label>戰場<select id="stage"></select></label><label>陣形<select id="formation"></select></label><label>天候<select id="weather"><option value="clear">晴天</option><option value="rain">雨天</option></select></label></div>
+  <div class="options"><label>戰場<select id="stage"></select></label><label>地圖<select id="map"><option value="">關卡預設</option></select></label><label>陣形<select id="formation"></select></label><label>天候<select id="weather"><option value="clear">晴天</option><option value="rain">雨天</option></select></label></div>
   <div id="enemy" class="enemy"></div>
   <div class="sectionHead"><h3>出戰隊伍</h3><strong id="cost">Cost 10 / 10</strong></div>
   <div id="team" class="slots"></div>
@@ -50,11 +52,12 @@
   <div class="options"><label>Seed（空白為自動）<input id="seed" type="number" min="0" max="4294967295" placeholder="自動"></label><label>批次場數<input id="count" type="number" min="1" max="1000" value="100"></label></div>
   <textarea id="scenario" spellcheck="false" aria-label="完整配置 JSON"></textarea>
   <div class="researchButtons"><button id="refresh">載入目前陣容</button><button id="custom">以此 JSON 出征</button><button id="batch">執行批次</button><button id="exportScenario">匯出配置</button><button id="exportResult" disabled>匯出結果</button></div><div id="batchResult" role="status"></div>
-  <p>此為 v0.3 圖鑑擴充原型（戰鬥核心仍為 v0.2）：原版公開資料不等於完整官方公式。發動率、傷害公式、部分技能細節及場地皆為可調試作參數。未實作原版卡面、完整技能庫、養成和連線對戰。</p>
+  <p>此為 v0.4 通用技能原型（Scenario v3，保留 v2 舊情境）：原版公開資料不等於完整官方公式。發動率、傷害公式、部分技能細節及場地皆為可調試作參數。已實作狀態、複合效果、解除、反應與伏兵；陣太鼓需等待五輪奧義。未實作原版卡面、完整後期技能庫、養成和連線對戰。</p>
   <p>來源：<a href="https://dude531.pixnet.net/blog/posts/5044965331" target="_blank" rel="noopener">2012 武將表</a> · <a href="https://dude531.pixnet.net/blog/posts/5044989547" target="_blank" rel="noopener">2012 技能表</a> · <a href="https://www.ptt.cc/bbs/nobunyaga/M.1353041916.A.205.html" target="_blank" rel="noopener">兵種數值整理</a> · <a href="https://gvo.wasabii.com.tw/notice/noticeContent.aspx?K=17583" target="_blank" rel="noopener">台版官方陣形與戰場指南</a></p>
 </details></section>
 </main><footer>TrustCat · 非官方研究原型 · 原創棋子與介面</footer>
 <script type="module">
+const module_2=(()=>{
 // Early browser-game factual card records; training references per skill.
 // Schema: id, historicalName, rarity, element, type, cost, stats, job, TaiwanAlias, JapanAlias, learnable rows.
 // Source URLs on data/cards.mjs. No copied card art or flavor text.
@@ -348,6 +351,11 @@ const EARLY_ROSTER=[
  ["5011","豐臣秀吉","寶","空","ranged",2,[56,70,54,52,82],"武士","喵臣秀吉","豐臣秀吉",[["智勇兼備","火1","material2013-1"],["木天蓼","空0","material2013-5"]]],
 ];
 
+return {EARLY_ROSTER};
+})();
+
+const module_1=(()=>{
+const {EARLY_ROSTER}=module_2;
 // Factual early browser-version card values, from the 2012 player compilation.
 // Stats stored unchanged in attack, defense, speed, virtue, strategy order.
 // Historical card names used as references; no original card artwork/text is included.
@@ -501,6 +509,182 @@ const ENEMIES=[
 const DEFAULT_TEAM=["1003","3027","3014","3002","3015"];
 const DEFAULT_RULES_V2={hp:1000,maxRounds:18,damageScale:2.8,defenseScale:1.15,magicScale:2.4,magicDefense:0.7,minDamage:15,variance:.12,baseHit:.88,minHit:.55,maxHit:.98,speedHitFactor:.004,critChance:.08,critMultiplier:1.5,guardHpThreshold:.95,healThreshold:.76,buffTurns:3,plainCavalry:1.2,mountainInfantry:1.2,clearRanged:1.2,rainRanged:.85,forestDamage:.85};
 
+return {SOURCES,SKILLS,CATALOG_VERSION,CARDS,CATALOG_SUMMARY,TYPES,MAPS,FORMATIONS,ENEMIES,DEFAULT_TEAM,DEFAULT_RULES_V2};
+})();
+
+const module_4=(()=>{
+// 112 early-catalog skills; effect descriptions are original summaries of historical sources.
+// Numeric coefficients, reach, duration and AI priority are TrustCat experimental defaults.
+const source="taiwanSkills", early="skills2012";
+const t=(team,mode,range,radius=0,extra={})=>({team,mode,range,radius,...extra});
+const enemy=(range="weapon",extra={})=>t("enemy","single",range,0,extra);
+const area=(range="weapon",radius=1,extra={})=>t("enemy","area",range,radius,extra);
+const near=(radius=2,extra={})=>t("ally","area",0,radius,{anchor:"self",...extra});
+const all=(team,extra={})=>t(team,"all",0,0,extra);
+const self=t("self","single",0);
+const ally=(range=2)=>t("ally","single",range);
+const e=(type,props={})=>({type,...props});
+const mod=(stat,factor,props={})=>e("modify",{stat,factor,...props});
+const add=(stat,amount,props={})=>e("modify",{stat,add:amount,...props});
+const status=(name,props={})=>e("status",{status:name,...props});
+const clear=(props)=>e("dispel",props);
+const dmg=(power,props={})=>e("damage",{mode:"physical",power,...props});
+const magic=(power,props={})=>e("damage",{mode:"magic",power,...props});
+const heal=(power,props={})=>e("heal",{power,...props});
+const A=(chance,selector,effects,desc,extra={})=>({trigger:"turn",chance,selector,effects,desc,source,...extra});
+const P=(modifiers,desc,extra={})=>({trigger:"passive",modifiers,desc,source,...extra});
+const R=(trigger,chance,reaction,desc,extra={})=>({trigger,chance,reaction,desc,source,...extra});
+const support=(selector,effects,desc,extra={})=>A(.38,selector,effects,desc,{priority:35,...extra});
+const debuff=(selector,effects,desc,extra={})=>A(.36,selector,effects,desc,{priority:40,...extra});
+const H=(power,selector,desc,extra=[],props={})=>A(.68,selector,[heal(power),...extra],desc,{priority:80,...props});
+const guard=(chance,factor,desc,extra={})=>R("beforeHit",chance,{range:1,hpBelow:.95,factor,...extra},desc);
+const captain={captain:true};
+const low={hpBelow:.3};
+const hitSelf=(...effects)=>effects.map(x=>({...x,to:"self"}));
+const SKILLS_V3={
+ "三段射擊":A(.35,enemy(),[dmg(.64,{hits:3,vsType:"cavalry",vsMultiplier:1.25})],"三連射、對騎兵增傷；馬柵條件暫未建模",{partial:true}),
+ "突擊":A(.32,area(),[dmg(1.22,{bypassGuard:true})],"平原衝擊範圍敵軍，無視護衛",{condition:{terrain:"plain"}}),
+ "渾身":A(.35,enemy(),[dmg(1.65,{accuracy:-.14})],"高威力、較低命中"),
+ "狙擊":A(.35,enemy(3),[dmg(1.35)],"遠距單體射擊"),
+ "連擊":A(.35,enemy(),[dmg(.84,{hits:2})],"二連物理攻擊"),
+ "必中":A(.35,enemy(),[dmg(1.12,{sure:true,bypassGuard:true})],"必定命中並無視守護"),
+ "焙烙玉":A(.38,area(3),[magic(1.4)],"範圍術攻"),
+ "守護":guard(.50,.82,"機率替鄰近受攻友軍承傷"),
+ "信義仁":{...guard(.58,.78,"增防並替友軍承傷"),modifiers:[mod("defense",1.1)]},
+ "援護射擊":R("afterHit",.25,{range:2,hpBelow:.4,effects:[dmg(.65)]},"友軍低兵力受擊後還射",{source:early}),
+ "治療":H(1.9,ally(),"治療受傷友軍"),
+ "內助之功":H(1.45,near(2),"回復自己及附近的友軍"),
+ "陣中見舞":H(1.65,near(2),"回復自己及附近的友軍"),
+ "小豆袋":H(1.25,all("ally"),"全隊治療並增策",[mod("strategy",1.12)]),
+ "活法":P([mod("healing",1.25)],"增加施展治療的回復量"),
+ "必殺":P([mod("critDamage",1.25)],"暴擊時提高傷害，而非暴擊率"),
+ "迅速":P([mod("speed",1.15)],"行動速度提升"),
+ "早合":P([mod("attack",1.08),mod("speed",1.08)],"增攻、加速"),
+ "雨火繩":P([add("rainSafe",1)],"減免鐵砲雨天劣勢"),
+ "智勇兼備":P([mod("attack",1.12),mod("strategy",1.12)],"攻擊與策略提升"),
+ "真田丸":P([mod("defense",1.12),mod("attack",1.12,{when:{hpBelow:.6}}),mod("attack",1.24,{when:low})],"增防、低兵力時攻擊提高"),
+ "底力":P([mod("defense",1.15,{when:{hpBelow:.6}}),mod("defense",1.25,{when:low})],"低兵力時提高防禦",{source:early}),
+ "一騎驅":support(self,[mod("attack",1.25),mod("damageTaken",.82,{against:{type:"infantry"}})],"強化自身攻擊，降低足輕對自身傷害",{source:early}),
+ "爪磨":support(self,[mod("attack",1.22)],"短期提升自我攻擊",{source:early}),
+ "鼓舞":support(near(2),["attack","defense","speed","virtue","strategy"].map(f=>mod(f,1.1)),"附近友軍五維提升"),
+ "軍配":support(self,[mod("strategy",1.23)],"自身短期增策"),
+ "反擊":R("onMiss",.28,{range:1,effects:[dmg(.7)]},"閃避鄰近敵方物攻後機率還擊"),
+ "魅惑":P([mod("strategy",1.13),add("skillChance",.05)],"提升策及技能成功率，異性額外效果未建模",{partial:true}),
+ "明鏡止水":P([mod("virtue",1.15),mod("statusTaken",.65)],"增德並抵抗混亂、籠絡等異常"),
+ "橫槍":A(.34,enemy(),[dmg(1.25,{onHit:[mod("defense",.82)]})],"單體槍擊，命中降防"),
+ "女英傑":P([mod("attack",1.12)],"提高攻擊"),
+ "侍筒":P([mod("attack",1.10),add("rainSafe",1)],"增攻及減免雨天劣勢"),
+ "陣羽織":support(self,[mod("defense",1.2)],"暫時自我增防"),
+ "築城術":support(self,[mod("defense",1.26)],"暫時自我增防"),
+ "劍術指南":support(ally(2),[mod("attack",1.18)],"提升單一友軍攻擊"),
+ "策士":P([mod("strategy",1.16),add("skillChance",.05)],"提高策與技能成功率"),
+ "藥學知識":P([mod("strategy",1.10),mod("healing",1.20)],"增策及治療量"),
+ "軍師的智謀":support(self,[mod("strategy",1.24)],"自我增策"),
+ "小荷馱":H(1.8,ally(5),"遠距單體回復"),
+ "茶之湯":H(2.0,ally(2),"治療一位友軍並提高其德",[mod("virtue",1.16)],{source:early}),
+ "破瓶":A(.34,enemy(),[dmg(1.55)],"強力單體近戰"),
+ "劍豪將軍":A(.35,enemy(),[dmg(1.58)],"單體近戰"),
+ "八咫烏":A(.33,enemy(4),[dmg(1.48)],"遠距單體攻擊"),
+ "十文字槍":A(.35,enemy(),[dmg(1.30,{vsType:"cavalry",vsMultiplier:1.35})],"單體槍擊，對騎馬增傷"),
+ "投石":A(.35,enemy(3),[dmg(1.18,{onHit:[status("confused",{chance:.45})]})],"遠距物攻，機率造成混亂"),
+ "川中島之激戰":A(.31,area(),[dmg(1.2)],"範圍物理攻擊"),
+ "甲州流兵法":A(.33,area(3),[magic(1.17,{onHit:[mod("defense",.8,{chance:.65})]})],"範圍術攻，機率降防"),
+ "河越之夜襲":A(.33,area(3),[magic(1.18,{onHit:[mod("attack",.82),mod("defense",.82)]})],"範圍術攻，降攻降防"),
+ "鬼若子":A(.33,area(3),[magic(1.2,{onHit:[mod("virtue",.8),mod("strategy",.8)]})],"範圍術攻，降德降策"),
+ "二天一流":P([mod("attack",1.18),add("evasion",.16,{when:low}),add("critChance",.15,{when:low})],"增攻，低兵力時提高迴避及暴擊率"),
+ "燕歸來":A(.36,enemy(),[dmg(.88,{hits:2,onHit:hitSelf(mod("speed",1.2))})],"二連擊；命中後自身加速"),
+ "肥前之熊":support(near(2),[mod("attack",1.2)],"附近友軍增攻"),
+ "海道一弓取":support(near(2),[mod("defense",1.15),mod("strategy",1.15)],"附近友軍增防增策",{source:early}),
+ "馬沓":P([add("move",1)],"增加移動格數"),
+ "伏兵看破":A(.65,t("enemy","area",0,4,{anchor:"self",includeHidden:true,filter:{status:"hidden"}}),[clear({statuses:["hidden"]})],"解除附近敵軍的伏兵",{priority:95}),
+ "馬迴眾":P([mod("defense",1.15,{when:{captain:false}})],"非主將時增防"),
+ "威壓":debuff(enemy(3),[mod("attack",.8)],"降低單一敵人的攻擊"),
+ "德之心":support(near(2),[mod("virtue",1.2)],"附近友軍增德"),
+ "貓足":P([add("evasion",.12)],"提升迴避"),
+ "刀狩":debuff(area(3),[mod("attack",.75),...hitSelf(mod("speed",1.2))],"削弱複數敵人攻擊，自身加速"),
+ "逗貓":debuff(enemy(3),[status("taunted")],"挑釁單體敵人，迫使其攻擊自己"),
+ "禁錮":debuff(enemy(3),[mod("speed",.68),mod("move",.5)],"單體降速並限制移動"),
+ "慈愛之心":support(all("ally"),[mod("defense",1.2),mod("virtue",1.2),mod("strategy",1.2)],"主將限定，全隊增防德策",{condition:captain,source:early}),
+ "傳令":A(.72,near(3,{filter:{anyStatus:["confused","charmed"]}}),[clear({statuses:["confused","charmed"]})],"解除附近友軍混亂與籠絡",{priority:100}),
+ "新陰流無形":{...R("onMiss",.24,{range:1,effects:[dmg(.8)]},"提升迴避，低兵力更易反擊"),modifiers:[add("evasion",.15),add("reactionChance",.25,{when:low})]},
+ "石火矢":A(.35,t("enemy","line",4),[dmg(1.35)],"打擊同一直線上的敵軍"),
+ "緩兵":debuff(area(3),[mod("healing",.6)],"削弱複數敵人的治療能力"),
+ "熟練":P([add("accuracy",.12)],"提高物理命中率"),
+ "本能寺之變":debuff(all("enemy",{filter:{anyPositive:["attack","defense"]}}),[status("charmed",{chance:.7})],"主將限定，使攻防強化中的敵人籠絡",{condition:captain}),
+ "暗殺術":A(.64,enemy(),[dmg(2.0)],"伏兵中的高威力攻擊",{condition:{status:"hidden"}}),
+ "貓餌":H(2.1,self,"自我回復"),
+ "伏兵":support(self,[status("hidden",{duration:3})],"藏匿行蹤，不能成為普通單體敵方技能目標",{priority:55}),
+ "伊賀流護身法":support(all("ally"),[mod("defense",1.12),mod("speed",1.12),add("evasion",.08),mod("speed",1.24,{when:{jobs:["忍者","劍豪","剣豪"]}}),add("evasion",.16,{when:{jobs:["忍者","劍豪","剣豪"]}})],"主將限定，全隊複數能力提高，忍者劍豪效果更大",{condition:captain}),
+ "威壓・改":debuff(enemy(3),[mod("attack",.7)],"較強的單體攻擊弱化"),
+ "陰德太平記":debuff(all("enemy",{filter:{anyPositive:["attack","strategy"]}}),[mod("attack",.78),mod("defense",.82),mod("strategy",.82)],"主將限定，削弱攻或策強化的敵人",{condition:captain}),
+ "蝮蛇的睥睨":debuff(all("enemy"),[mod("attack",.78),mod("move",.65),add("evasion",-.12)],"主將限定，全體敵軍降攻、移動與迴避",{condition:captain}),
+ "喝破":A(.65,t("enemy","area",0,3,{anchor:"self",filter:{positive:true}}),[clear({positive:true,limit:1})],"去除近旁敵人一種強化",{priority:90}),
+ "貓柳":debuff(area(3),[status("taunted")],"挑釁複數敵人"),
+ "宗三左文字":A(.52,enemy("weapon",{filter:{status:"taunted"}}),[dmg(1.7)],"對受挑釁的敵人進行強力攻擊"),
+ "三日天下":support(self,[mod("attack",1.55,{duration:2}),mod("defense",1.5,{duration:2})],"短期大幅增攻增防"),
+ "大一大萬大吉":support(near(2),[mod("defense",1.2),mod("virtue",1.2)],"周圍友軍防禦及德提高"),
+ "奇襲":A(.4,enemy(),[dmg(1.8,{bypassGuard:true})],"草地/岩地近戰重擊，無視守護",{condition:{tile:["forest","grass","rock"]}}),
+ "直江狀":debuff(enemy(3),[status("taunted"),mod("attack",.8),...hitSelf(mod("strategy",1.25))],"引誘單一敵人並降攻，自己增策"),
+ "安宅船":P([add("waterWalk",1)],"允許穿越水域"),
+ "木天蓼":debuff(enemy(3),[status("confused",{chance:.75})],"機率混亂單一敵人"),
+ "竹束":P([mod("damageTaken",.75,{against:{type:"ranged",mode:"physical"}})],"降低鐵砲物攻傷害"),
+ "天下大盜":support(near(2),[mod("speed",1.2),add("accuracy",.1),add("evasion",.1)],"附近友軍速度、命中與迴避加強"),
+ "陣太鼓":{trigger:"pending",desc:"提高五輪奧義發動機會；奧義系統尚未實作",source},
+ "鬼半藏":support(self,[status("hidden"),add("move",2)],"伏兵狀態下提高自身移動力",{priority:55}),
+ "蜻蜓切":A(.36,enemy(),[dmg(1.36,{onHit:hitSelf(mod("attack",1.2))})],"擊中敵人後自身增攻"),
+ "威嚇射擊":debuff(area(4),[status("confused",{chance:.6})],"範圍混亂"),
+ "與一之弓":A(.36,enemy(3),[dmg(1.45,{bypassGuard:true})],"遠距單體射擊，無視守護"),
+ "拔刀術":A(.36,enemy(),[dmg(1.38,{bypassGuard:true})],"無視守護的物攻"),
+ "軍神":A(.36,enemy(),[dmg(1.6,{bypassGuard:true})],"強力單體物攻，無視守護"),
+ "夢見鳥":support(all("ally"),[mod("strategy",1.22),mod("statusTaken",.8),add("enemySkillChance",-.12)],"主將限定，整隊增策並抑制敵方技能成功",{condition:captain}),
+ "火攻":A(.35,area(3),[magic(1.3)],"範圍術攻"),
+ "表裏比興":debuff(area(3),[mod("defense",.82),status("guardVulnerable")],"削弱一群敵人防禦，遭護衛時承受更大傷害"),
+ "百發百中":A(.35,enemy(4),[dmg(1.38,{sure:true,bypassGuard:true})],"遠距必中且無視護衛"),
+ "幻術":debuff(area(3),[status("confused",{chance:.65})],"機率使複數敵軍混亂"),
+ "空蟬之術":guard(.55,.78,"機率掩護遭遠距物攻的友軍",{minDistance:2}),
+ "地黃八幡":A(.36,enemy(),[dmg(1.37,{onHit:hitSelf(mod("attack",1.16),mod("speed",1.16))})],"命中後自身增攻加速"),
+ "潑沙":A(.35,enemy(),[dmg(1.1,{onHit:[add("accuracy",-.22)]})],"物理攻擊；降低受擊者命中"),
+ "月影":A(.35,enemy(),[dmg(1.38,{sameElementMultiplier:1.35})],"對同五輪屬性的敵人額外增傷"),
+ "貓叫聲":debuff(enemy(3),[status("charmed",{chance:.7})],"機率籠絡敵方單體"),
+ "大膽無畏":P([mod("defense",1.15),add("reactionChance",.13)],"增防，防備反應更容易發動"),
+ "先驅":P([add("move",1),add("accuracy",.1)],"提高移動力與命中率"),
+ "豬武士":A(.37,enemy(),[dmg(1.35,{onHit:hitSelf(mod("attack",1.10,{stack:4,duration:99}))})],"每次命中增加自身攻擊，設計上限四層"),
+ "大無雙":support(near(2),[mod("attack",1.15),mod("defense",1.15),mod("speed",1.15),...hitSelf(add("critChance",.13))],"近旁友軍複數能力增加，自身提高暴擊率",{source:early}),
+ "姊川之結束":support(all("ally"),[mod("defense",1.2),mod("virtue",1.2),...hitSelf(mod("attack",1.22))],"全隊增防增德，自身增攻",{source:early}),
+ "加護":support(ally(),[mod("defense",1.2),mod("virtue",1.2)],"單體友軍增防增德",{source:early}),
+ "兩兵衛的采配":debuff(area(3),[mod("strategy",.78),status("confused",{chance:.5})],"複數敵軍降策並可能混亂",{source:early}),
+ "足止":debuff(enemy(3),[mod("speed",.7),mod("move",.55)],"敵方單體速度與移動力下降",{source:early}),
+};
+
+return {SKILLS_V3};
+})();
+
+const module_3=(()=>{
+const {CARDS,CATALOG_SUMMARY,MAPS}=module_1;
+const {SKILLS_V3}=module_4;
+const CARDS_V3=CARDS.map(c=>{
+ const learnableSkills=c.learnableSkills.map(s=>({...s,status:!SKILLS_V3[s.name]||SKILLS_V3[s.name].trigger==="pending"?"pending":SKILLS_V3[s.name].partial?"partial":"implemented"}));
+ const availableSkills=[...new Set(learnableSkills.filter(s=>s.status!=="pending").map(s=>s.name))];
+ const rank=n=>{const d=SKILLS_V3[n];return d.trigger==="turn"?(d.effects.some(e=>e.type==="heal")?0:d.effects.some(e=>e.type==="damage")?1:5):d.trigger==="beforeHit"?2:d.trigger==="passive"?3:4;};
+ // Preserve legacy defaults if present; fill empty slots for cards that previously had no working skill.
+ const skills=[...new Set([...c.skills.filter(n=>availableSkills.includes(n)),...availableSkills.sort((a,b)=>rank(a)-rank(b))])].slice(0,3);
+ return {...c,learnableSkills,availableSkills,skills};
+});
+const CATALOG_V3={...CATALOG_SUMMARY,version:"0.4.0",
+ skillsImplemented:Object.values(SKILLS_V3).filter(s=>s.trigger!=="pending").length,
+ skillsPartial:Object.values(SKILLS_V3).filter(s=>s.partial).length,
+ skillsPending:Object.values(SKILLS_V3).filter(s=>s.trigger==="pending").length,
+ cardsWithPlayableSkills:CARDS_V3.filter(c=>c.availableSkills.length).length};
+
+const MAPS_V3={...MAPS,river:{name:"淺灘渡河",terrain:"plain",width:9,height:7,tiles:[{x:4,y:0,kind:"blocked"},{x:4,y:6,kind:"blocked"},...[1,2,4,5].map(y=>({x:4,y,kind:"water"})),{x:3,y:2,kind:"grass"},{x:5,y:4,kind:"rock"}]}};
+// Extra engine-wide v3 parameters, distinct from per-skill definitions.
+const RULES_V3={strategyChanceFactor:.001,skillStrategyDamageFactor:.25,windHitBonus:.05,windCritBonus:.05,voidSkillChanceBonus:.06,waterHealChanceBonus:.08,confusionAccuracyPenalty:.25,guardVulnerableMultiplier:1.5,mountainCavalryMovePenalty:2,windMoveBonus:1,actionMovePenalty:.08,maxCritChance:.9,coverHpThreshold:.4};
+
+return {CARDS_V3,CATALOG_V3,MAPS_V3,RULES_V3};
+})();
+
+const module_5=(()=>{
+const {CARDS,SKILLS,TYPES,MAPS,FORMATIONS,ENEMIES,DEFAULT_TEAM,DEFAULT_RULES_V2}=module_1;
 const VERSION="0.2.0";
 const copy=x=>JSON.parse(JSON.stringify(x));
 const d=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y), clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), key=(x,y)=>x+","+y, alive=u=>u.hp>0, cmp=(a,b)=>a<b?-1:a>b?1:0;
@@ -671,19 +855,467 @@ function batchV2(raw,{seed=1,count=100}={}){
  return {engineVersion:VERSION,seed,count,wins,draws,winRates:wins.map(n=>n/count),drawRate:draws/count,meanRounds:rounds/count,units:totals.map(t=>({...t,meanDamage:t.damage/count,meanHealing:t.healing/count,survivalRate:t.survives/count})),outcomes};
 }
 
+return {VERSION,makeScenario,validate,simulateV2,batchV2};
+})();
 
-{
+const module_7=(()=>{
+const {validate : validateV2}=module_5;
+const {RULES_V3}=module_3;
+const {SKILLS_V3}=module_4;
+const STATS=["attack","defense","speed","virtue","strategy","move","healing","accuracy","evasion","critChance","critDamage","skillChance","reactionChance","statusTaken","damageTaken","rainSafe","waterWalk","enemySkillChance"];
+const STATUS_NAMES=["hidden","taunted","confused","charmed","guardVulnerable"];
+const clone=x=>JSON.parse(JSON.stringify(x));
+function ensure(ok,msg){if(!ok)throw new Error(msg);}
+function numeric(v,min,max,label,int=false){ensure(Number.isFinite(v)&&v>=min&&v<=max&&(!int||Number.isInteger(v)),label+" 數值無效");}
+const obj=(x,label)=>ensure(x&&typeof x==="object"&&!Array.isArray(x),label+" 必須為物件");
+const keys=(x,allowed,label)=>{obj(x,label);for(const k of Object.keys(x))ensure(allowed.includes(k),label+" 未知欄位 "+k);};
+const optNum=(o,k,min,max,int=false)=>{if(o[k]!==undefined)numeric(o[k],min,max,k,int);};
+const bool=(o,k)=>{if(o[k]!==undefined)ensure(typeof o[k]==="boolean",k+" 必須 boolean");};
+const inList=(v,list,label)=>ensure(list.includes(v),label+" 無效");
+const strings=(v,list,label)=>ensure(Array.isArray(v)&&v.length>0&&v.every(x=>list?list.includes(x):typeof x==="string"),label+" 無效");
+function cond(c){
+ keys(c,["captain","hpBelow","status","anyStatus","terrain","tile","jobs","anyPositive","positive","type","mode"],"條件");
+ bool(c,"captain");bool(c,"positive");optNum(c,"hpBelow",0,1);
+ if(c.status!==undefined)inList(c.status,STATUS_NAMES,"status");
+ if(c.anyStatus!==undefined)strings(c.anyStatus,STATUS_NAMES,"anyStatus");
+ if(c.terrain!==undefined)inList(c.terrain,["plain","mountain"],"terrain");
+ if(c.tile!==undefined)strings(c.tile,["forest","grass","rock","water","plain"],"tile");
+ if(c.jobs!==undefined)strings(c.jobs,null,"jobs");
+ if(c.anyPositive!==undefined)strings(c.anyPositive,STATS,"anyPositive");
+ if(c.type!==undefined)inList(c.type,["infantry","cavalry","ranged"],"type");
+ if(c.mode!==undefined)inList(c.mode,["physical","magic"],"mode");
+}
+function effect(x,nested=false){
+ const common=["type","to","when","chance"];
+ obj(x,"effect");if(x.to!==undefined)inList(x.to,["self","targets"],"to");
+ if(x.when!==undefined)cond(x.when);optNum(x,"chance",0,1);
+ switch(x.type){
+ case "modify":
+  keys(x,[...common,"stat","factor","add","duration","stack","against"],"modify");
+  inList(x.stat,STATS,"stat");ensure((x.factor!==undefined)!==(x.add!==undefined),"modify 需要 factor 或 add");
+  optNum(x,"factor",.05,5);optNum(x,"add",-10,10);optNum(x,"duration",1,100,true);optNum(x,"stack",1,10,true);
+  if(x.against!==undefined)cond(x.against);break;
+ case "damage":
+  ensure(!nested,"onHit 不可遞迴傷害");
+  keys(x,[...common,"mode","power","hits","accuracy","sure","bypassGuard","vsType","vsMultiplier","sameElementMultiplier","onHit"],"damage");
+  inList(x.mode,["physical","magic"],"mode");numeric(x.power,0,10,"power");optNum(x,"hits",1,10,true);optNum(x,"accuracy",-1,1);bool(x,"sure");bool(x,"bypassGuard");if(x.vsType!==undefined)inList(x.vsType,["infantry","cavalry","ranged"],"vsType");optNum(x,"vsMultiplier",0,10);optNum(x,"sameElementMultiplier",0,10);
+  if(x.onHit!==undefined){ensure(Array.isArray(x.onHit)&&x.onHit.length<=12,"onHit 無效");x.onHit.forEach(y=>effect(y,true));}break;
+ case "heal":
+  keys(x,[...common,"power"],"heal");numeric(x.power,0,10,"power");break;
+ case "status":
+  keys(x,[...common,"status","duration"],"status");inList(x.status,STATUS_NAMES,"status");optNum(x,"duration",1,100,true);break;
+ case "dispel":
+  keys(x,[...common,"statuses","positive","negative","limit"],"dispel");bool(x,"positive");bool(x,"negative");if(x.statuses!==undefined)strings(x.statuses,STATUS_NAMES,"statuses");optNum(x,"limit",1,30,true);ensure(x.positive||x.negative||x.statuses,"dispel 需要目標");break;
+ default:throw new Error("未知 effect type "+x.type);
+ }
+}
+function effects(es){ensure(Array.isArray(es)&&es.length>=1&&es.length<=16,"effects 長度無效");es.forEach(e=>effect(e));}
+function validateSkillV3(name,s){
+ keys(s,["trigger","desc","source","partial","condition","chance","selector","effects","priority","modifiers","reaction"],name);
+ inList(s.trigger,["turn","passive","beforeHit","onMiss","afterHit","pending"],"trigger");
+ ensure(typeof s.desc==="string"&&typeof s.source==="string",name+" 缺說明或來源");
+ bool(s,"partial");if(s.condition!==undefined)cond(s.condition);
+ if(s.modifiers!==undefined){effects(s.modifiers);ensure(s.modifiers.every(x=>x.type==="modify"&&!x.to&&!x.chance&&!x.duration&&!x.stack),"passive 僅支援能力修正");}
+ if(s.trigger==="pending"){ensure(!s.effects&&!s.modifiers&&!s.reaction,"pending 不能執行");return;}
+ if(s.trigger==="passive"){ensure(s.modifiers?.length,"passive 需要 modifiers");return;}
+ numeric(s.chance,0,1,name+" chance");
+ if(s.trigger==="turn"){
+  keys(s.selector,["team","mode","range","radius","anchor","includeHidden","filter"],"selector");
+  const t=s.selector;inList(t.team,["ally","enemy","self"],"team");inList(t.mode,["single","area","all","line"],"mode");
+  if(t.range!=="weapon")numeric(t.range,0,20,"range",true);numeric(t.radius,0,20,"radius",true);
+  if(t.anchor!==undefined)inList(t.anchor,["self","target"],"anchor");bool(t,"includeHidden");if(t.filter!==undefined)cond(t.filter);
+  if(t.mode==="line")ensure(t.team==="enemy"&&!t.anchor,"line 需要敵方目標");
+  effects(s.effects);optNum(s,"priority",0,100,true);
+ }else{
+  const r=s.reaction;keys(r,["range","hpBelow","factor","minDistance","effects"],"reaction");numeric(r.range,1,20,"range",true);
+  optNum(r,"hpBelow",0,1);optNum(r,"factor",.05,5);optNum(r,"minDistance",1,20,true);
+  if(s.trigger==="beforeHit")numeric(r.factor,.05,5,"factor");else effects(r.effects);
+ }
+}
+function validateV3(raw){
+ ensure(raw&&raw.version===3,"需要 scenario version:3");const s=clone(raw);
+ ensure(s.board&&Array.isArray(s.board.tiles),"地圖無效");
+ const extra=s.board.tiles.filter(t=>["water","grass","rock"].includes(t.kind));
+ const baseline=clone(s);baseline.version=2;baseline.board.tiles=baseline.board.tiles.filter(t=>!["water","grass","rock"].includes(t.kind));baseline.skillDefinitions={};for(const t of baseline.teams??[])for(const u of t.units??[])u.skills=[];
+ const checked=validateV2(baseline);s.rules={...RULES_V3,...checked.rules};
+ for(const k of ["strategyChanceFactor","windHitBonus","windCritBonus","voidSkillChanceBonus","waterHealChanceBonus","confusionAccuracyPenalty","actionMovePenalty","maxCritChance","coverHpThreshold"])numeric(s.rules[k],0,1,k);
+ for(const k of ["skillStrategyDamageFactor","guardVulnerableMultiplier"])numeric(s.rules[k],0,10,k);
+ for(const k of ["mountainCavalryMovePenalty","windMoveBonus"])numeric(s.rules[k],0,10,k,true);
+ const locations=new Set();for(const t of s.board.tiles){numeric(t.x,0,s.board.width-1,"tile x",true);numeric(t.y,0,s.board.height-1,"tile y",true);inList(t.kind,["blocked","forest","water","grass","rock"],"tile.kind");const k=t.x+","+t.y;ensure(!locations.has(k),"地圖格重複");locations.add(k);}
+ if(s.skillDefinitions!==undefined)obj(s.skillDefinitions,"skillDefinitions");
+ s.skillDefinitions={...clone(SKILLS_V3),...s.skillDefinitions};ensure(Object.keys(s.skillDefinitions).length<=512,"技能定義過多");
+ for(const [name,k] of Object.entries(s.skillDefinitions))validateSkillV3(name,k);
+ for(let i=0;i<s.teams.length;i++)for(let j=0;j<s.teams[i].units.length;j++){
+  const u=s.teams[i].units[j];u.maxHp=checked.teams[i].units[j].maxHp;
+  ensure(Array.isArray(u.skills)&&u.skills.length<=3&&new Set(u.skills).size===u.skills.length&&u.skills.every(n=>Object.hasOwn(s.skillDefinitions,n)&&s.skillDefinitions[n].trigger!=="pending"),"只能配置 0–3 個不同可執行技能");
+  if(u.job!==undefined)ensure(typeof u.job==="string","job 無效");
+  if(extra.some(t=>t.kind==="water"&&t.x===u.x&&t.y===u.y))ensure(u.skills.some(n=>s.skillDefinitions[n].modifiers?.some(m=>m.stat==="waterWalk"&&m.add>0&&!m.when)),"起點在水域但沒有水上移動能力");
+ }
+ return s;
+}
+
+return {STATS,STATUS_NAMES,clone,ensure,numeric,validateSkillV3,validateV3};
+})();
+
+const module_8=(()=>{
+const {TYPES}=module_1;
+const {clone}=module_7;
+const distance=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+const cellKey=(x,y)=>x+","+y;
+const living=u=>u.hp>0;
+const cap=(x,a,b)=>Math.max(a,Math.min(b,x));
+const stable=(a,b)=>a<b?-1:a>b?1:0;
+function seededRandom(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+const baseStats=new Set(["attack","defense","speed","virtue","strategy","move"]);
+const lowGood=new Set(["damageTaken","statusTaken","enemySkillChance"]);
+const factorOf=m=>(m.factor??1)**(m.layers??1);
+const addOf=m=>(m.add??0)*(m.layers??1);
+const beneficial=m=>lowGood.has(m.stat)?(m.factor!==undefined?m.factor<1:m.add<0):(m.factor!==undefined?m.factor>1:m.add>0);
+function createCombatState(s,seed,trace){
+ const r=s.rules,b=s.board,random=seededRandom(seed),tiles=new Map(b.tiles.map(t=>[cellKey(t.x,t.y),t.kind]));
+ const units=s.teams.flatMap((t,side)=>t.units.map(u=>({...u,side,hp:u.maxHp,modifiers:[],statuses:{},damage:0,healing:0,actions:0,moves:0,intercepts:0,misses:0,skillActivations:0,skillCounts:{},statusApplied:0,cleanses:0})));
+ const events=trace?[]:undefined;
+ const state={s,r,b,units,events,random,round:0,turns:0};
+ const snap=()=>units.map(({id,cardId,side,name,type,element,captain,x,y,hp,maxHp,modifiers,statuses})=>({id,cardId,side,name,type,element,captain,x,y,hp,maxHp,buffs:clone(modifiers),statuses:clone(statuses)}));
+ const emit=(kind,a,extra={})=>{if(trace)events.push({index:events.length,round:state.round,kind,actor:a?.id??null,...clone(extra),state:snap()});};
+ const tile=p=>tiles.get(cellKey(p.x,p.y))??"plain";
+ const captain=side=>units.find(u=>u.side===side&&u.captain);
+ const ended=()=>!living(captain(0))||!living(captain(1));
+ const byId=id=>units.find(u=>u.id===id);
+ const hasStatus=(u,n)=>!!u.statuses?.[n];
+ const effectiveSide=u=>hasStatus(u,"charmed")?1-u.side:u.side;
+ const pools=(u,team,{actual=false}={})=>team==="self"?[u].filter(living):units.filter(t=>living(t)&&(team==="ally"?t.side===(actual?u.side:effectiveSide(u)):t.side!==(actual?u.side:effectiveSide(u))));
+ function condition(u,c={},context={}){
+  if(c.captain!==undefined&&u.captain!==c.captain)return false;
+  if(c.hpBelow!==undefined&&u.hp/u.maxHp>=c.hpBelow)return false;
+  if(c.status&&!hasStatus(u,c.status))return false;
+  if(c.anyStatus&&!c.anyStatus.some(n=>hasStatus(u,n)))return false;
+  if(c.terrain&&b.terrain!==c.terrain)return false;
+  if(c.tile&&!c.tile.includes(tile(context.position??u)))return false;
+  if(c.jobs&&!c.jobs.includes(u.job))return false;
+  if(c.anyPositive&&!u.modifiers?.some(m=>beneficial(m)&&c.anyPositive.includes(m.stat)))return false;
+  if(c.positive!==undefined&&!!u.modifiers?.some(beneficial)!==c.positive)return false;
+  if(c.type&&u.type!==c.type)return false;
+  if(c.mode&&context.mode!==c.mode)return false;
+  return true;
+ }
+ const skills=(u,trigger)=>u.skills.map(name=>({name,...s.skillDefinitions[name]})).filter(k=>!trigger||k.trigger===trigger);
+ function stat(u,name,context={}){
+  let v=baseStats.has(name)?u[name]:["healing","critDamage","statusTaken","damageTaken"].includes(name)?1:0;
+  const pass=skills(u).filter(k=>k.modifiers&&condition(u,k.condition,context)).flatMap(k=>k.modifiers.filter(m=>m.stat===name&&condition(u,m.when,context)&&(!m.against||(context.opponent&&condition(context.opponent,m.against,context)))));
+  const temporary=u.modifiers.filter(m=>m.stat===name&&(!m.against||(context.opponent&&condition(context.opponent,m.against,context))));
+  // Equal-stat passives: attack bonus adds, other overlapping passive factors use strongest per direction.
+  // Timed effects: strongest raise and strongest reduction, not repeated multiplication.
+  function combine(ms,stackAttack=false){
+   const fs=ms.filter(m=>m.factor!==undefined).map(factorOf),as=ms.filter(m=>m.add!==undefined).map(addOf);
+   return {factor:stackAttack?(1+fs.reduce((sum,f)=>sum+f-1,0)):Math.max(1,...fs)*Math.min(1,...fs),add:Math.max(0,...as)+Math.min(0,...as)};
+  }
+  const p=combine(pass,name==="attack"),q=combine(temporary);
+  v=(v*Math.max(.05,p.factor)*q.factor)+p.add+q.add;
+  if(name==="attack")v*=s.teams[u.side].attackMultiplier??1;
+  if(name==="defense")v*=s.teams[u.side].defenseMultiplier??1;
+  if(name==="accuracy"&&hasStatus(u,"confused"))v-=r.confusionAccuracyPenalty;
+  if(name==="move"&&hasStatus(u,"confused"))v=0;
+  return v;
+ }
+ function chance(u,k,{reaction=false}={}){
+  if(k.chance===0||k.chance===1)return k.chance;
+  const suppression=Math.min(0,...units.filter(t=>living(t)&&t.side!==effectiveSide(u)).map(t=>stat(t,"enemySkillChance")));
+  return cap(k.chance+(stat(u,"strategy")-65)*r.strategyChanceFactor+stat(u,"skillChance")+(u.element==="空"?r.voidSkillChanceBonus:0)+(reaction?stat(u,"reactionChance"):0)+(k.effects?.some(x=>x.type==="heal")&&u.element==="水"&&u.cost>=2?r.waterHealChanceBonus:0)+suppression,0,1);
+ }
+ function use(u,k,targets=[]){u.skillActivations++;u.skillCounts[k.name]=(u.skillCounts[k.name]??0)+1;emit("skill",u,{skill:k.name,targets:targets.map(t=>t.id)});}
+ function modifierUseful(u,m,k,a){if(!condition(u,m.when))return false;const own=u.modifiers.find(x=>x.skill===k.name&&x.source===a.id&&x.stat===m.stat&&beneficial(x)===beneficial(m));if(m.stack&&(!own||own.layers<m.stack))return true;
+  const relevant=u.modifiers.filter(x=>x.stat===m.stat&&beneficial(x)===beneficial(m)&&JSON.stringify(x.against??null)===JSON.stringify(m.against??null));
+  const f=factorOf(m),ad=addOf(m);return !relevant.some(x=>x.expires>state.round+1&&(m.factor!==undefined?Math.abs(factorOf(x)-1)>=Math.abs(f-1):Math.abs(addOf(x))>=Math.abs(ad)));
+ }
+ function addModifier(u,m,a,k){
+  if(!condition(u,m.when))return false;
+  const key=x=>x.skill===k.name&&x.source===a.id&&x.stat===m.stat&&beneficial(x)===beneficial(m)&&JSON.stringify(x.against??null)===JSON.stringify(m.against??null);
+  const old=u.modifiers.find(key),layers=m.stack?Math.min(m.stack,(old?.layers??0)+1):1;
+  const row={stat:m.stat,factor:m.factor,add:m.add,against:m.against,source:a.id,skill:k.name,layers,expires:state.round+(m.duration??r.buffTurns)};
+  if(old)u.modifiers.splice(u.modifiers.indexOf(old),1,row);else u.modifiers.push(row);
+  emit(beneficial(row)?"buff":"debuff",a,{target:u.id,skill:k.name,fields:[m.stat],factor:m.factor,add:m.add,layers,expires:row.expires});return true;
+ }
+ function applyStatus(u,e,a,k){
+  if(!living(u))return false;
+  if(e.chance===0)return false;
+  if(e.status==="hidden"&&e.chance!==undefined&&e.chance!==1&&random()>=e.chance)return false;
+  if(e.status!=="hidden"&&e.chance!==1&&random()>=cap((e.chance??1)*stat(u,"statusTaken")+(stat(a,"strategy")-stat(u,"strategy"))*r.strategyChanceFactor,0,1)){emit("resist",u,{skill:k.name,status:e.status,source:a.id});return false;}
+  u.statuses[e.status]={source:a.id,expires:state.round+(e.duration??r.buffTurns)};
+  a.statusApplied++;emit("status",a,{target:u.id,skill:k.name,status:e.status,expires:u.statuses[e.status].expires});return true;
+ }
+ function dispelUseful(u,e){return (e.statuses??[]).some(n=>hasStatus(u,n))||u.modifiers.some(m=>e.positive&&beneficial(m)||e.negative&&!beneficial(m));}
+ function dispel(u,e,a,k){
+  let remaining=e.limit??99;const removed=[];
+  for(const n of e.statuses??[])if(remaining>0&&hasStatus(u,n)){delete u.statuses[n];remaining--;removed.push(n);}
+  // A limit of one removes one stat category (all sources), not one arbitrary source row.
+  for(const m of [...u.modifiers])if(remaining>0&&u.modifiers.includes(m)&&((e.positive&&beneficial(m))||(e.negative&&!beneficial(m)))){
+   u.modifiers=u.modifiers.filter(x=>!(x.stat===m.stat&&beneficial(x)===beneficial(m)));removed.push(m.stat);remaining--;
+  }
+  if(removed.length){a.cleanses+=removed.length;emit("dispel",a,{target:u.id,skill:k.name,removed});}return removed.length;
+ }
+ function reveal(u,reason){if(hasStatus(u,"hidden")){delete u.statuses.hidden;emit("dispel",u,{target:u.id,removed:["hidden"],reason});}}
+ function expire(){for(const u of units){for(const n of Object.keys(u.statuses))if(u.statuses[n].expires<=state.round){delete u.statuses[n];emit("expire",u,{status:n});}const old=u.modifiers;u.modifiers=old.filter(m=>m.expires>state.round);if(old.length!==u.modifiers.length)emit("expire",u,{fields:[...new Set(old.filter(m=>m.expires<=state.round).map(m=>m.stat))]});if(u.statuses.taunted&&!living(byId(u.statuses.taunted.source)??{hp:0}))delete u.statuses.taunted;}}
+ function moveBudget(u){const base=stat(u,"move");return base<=0?0:cap(Math.floor(base-(u.type==="cavalry"&&b.terrain==="mountain"?r.mountainCavalryMovePenalty:0)+(u.element==="風"?r.windMoveBonus:0)),1,10);}
+ function reachable(u,limit=moveBudget(u)){
+  const occupied=new Set(units.filter(x=>living(x)&&x.id!==u.id).map(x=>cellKey(x.x,x.y))),queue=[{x:u.x,y:u.y,path:[]}],seen=new Set([cellKey(u.x,u.y)]),water=stat(u,"waterWalk")>0;
+  for(let i=0;i<queue.length;i++){const p=queue[i];if(p.path.length>=limit)continue;for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
+   const x=p.x+dx,y=p.y+dy,key=cellKey(x,y),kind=tiles.get(key);if(x<0||y<0||x>=b.width||y>=b.height||seen.has(key)||occupied.has(key)||kind==="blocked"||(kind==="water"&&!water))continue;
+   seen.add(key);queue.push({x,y,path:[...p.path,{x,y}]});
+  }}return queue;
+ }
+ function move(u,p){if(!p.path.length)return;const from={x:u.x,y:u.y};u.x=p.x;u.y=p.y;u.moves+=p.path.length;emit("move",u,{from,path:p.path});}
+ function terrain(u){if(u.type==="cavalry"&&b.terrain==="plain")return r.plainCavalry;if(u.type==="infantry"&&b.terrain==="mountain")return r.mountainInfantry;if(u.type==="ranged")return s.weather==="clear"?r.clearRanged:stat(u,"rainSafe")>0?1:r.rainRanged;return 1;}
+ function initiative(u){return TYPES[u.type].initiative+stat(u,"speed")+({"風":25,"空":15,"水":0,"火":-10,"地":-20}[u.element]);}
+ Object.assign(state,{snap,emit,tile,captain,ended,byId,hasStatus,effectiveSide,pools,condition,skills,stat,chance,use,modifierUseful,addModifier,applyStatus,dispelUseful,dispel,reveal,expire,moveBudget,reachable,move,terrain,initiative});return state;
+}
+
+return {distance,cellKey,living,cap,stable,seededRandom,beneficial,createCombatState};
+})();
+
+const module_9=(()=>{
+const {distance,cap,living,stable,beneficial}=module_8;
+const NORMAL_ATTACK={name:null,trigger:"turn",chance:1,selector:{team:"enemy",mode:"single",range:"weapon",radius:0},effects:[{type:"damage",mode:"physical",power:1}]};
+const cannotReact=(ctx,u)=>ctx.hasStatus(u,"confused")||ctx.hasStatus(u,"charmed")||ctx.hasStatus(u,"hidden");
+function statusUseful(ctx,u,e,a){
+ const old=u.statuses[e.status];return !old||old.expires<=ctx.round+1||(e.status==="taunted"&&old.source!==a.id);
+}
+function effectValue(ctx,a,k,e,u){
+ const t=e.to==="self"?a:u;
+ if(!living(t)||!ctx.condition(t,e.when))return 0;
+ switch(e.type){
+ case "damage":return 1+Math.min(1,(1-t.hp/t.maxHp))*.3;
+ case "heal":return t.hp/t.maxHp<ctx.r.healThreshold?(1-t.hp/t.maxHp)*3:0;
+ case "modify":return ctx.modifierUseful(t,e,k,a)?.6:0;
+ case "status":return statusUseful(ctx,t,e,a)?1:0;
+ case "dispel":return ctx.dispelUseful(t,e)?1.6:0;
+ default:return 0;
+ }
+}
+function selectorTargets(ctx,a,k,p){
+ const q=k.selector,range=q.range==="weapon"?a.range:q.range;
+ // Simulated position substitutes for actor in distance calculations.
+ const pos=u=>u.id===a.id?p:u;
+ const hidden=u=>ctx.hasStatus(u,"hidden");
+ const pool=ctx.pools(a,q.team).filter(u=>ctx.condition(u,q.filter));
+ const isEnemy=q.team==="enemy";
+ let selectable=pool.filter(u=>!isEnemy||q.includeHidden||!hidden(u));
+ const taunt=isEnemy&&a.statuses.taunted?ctx.byId(a.statuses.taunted.source):null;
+ if(taunt&&living(taunt)&&pool.includes(taunt)&&!hidden(taunt))selectable=selectable.filter(u=>u===taunt);
+ if(q.team==="self")return [[a]];
+ if(q.mode==="all")return [isEnemy&&taunt&&living(taunt)&&selectable.includes(taunt)?[taunt]:pool];
+ if(q.mode==="area"&&q.anchor==="self")return [pool.filter(u=>distance(p,pos(u))<=q.radius)];
+ if(q.mode==="line"){
+  const groups=[];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const targets=[];for(let i=1;i<=range;i++){const x=p.x+dx*i,y=p.y+dy*i;if(x<0||y<0||x>=ctx.b.width||y>=ctx.b.height||ctx.tile({x,y})==="blocked")break;
+    const u=pool.find(t=>t.x===x&&t.y===y);if(u)targets.push(u);
+   }
+   if(targets.some(u=>selectable.includes(u)))groups.push(targets);
+  }return groups;
+ }
+ const anchors=selectable.filter(u=>distance(p,pos(u))<=range).sort((x,y)=>distance(p,pos(x))-distance(p,pos(y))||x.hp-y.hp||stable(x.id,y.id));
+ if(q.mode==="single")return anchors.map(u=>[u]);
+ // Hidden units may be collateral damage of an AOE anchored to a visible target.
+ return anchors.map(anchor=>pool.filter(u=>distance(pos(u),pos(anchor))<=q.radius));
+}
+function planAction(ctx,a,k,positions){
+ let best=null;
+ for(const p of positions){
+  if(!ctx.condition(a,k.condition,{position:p}))continue;
+  for(const targets of selectorTargets(ctx,a,k,p)){
+   if(!targets.length)continue;
+   let score=0,nonSelfUseful=false;
+   for(const e of k.effects){
+    if(e.to==="self"){score+=effectValue(ctx,a,k,e,a);continue;}
+    for(const t of targets){const v=effectValue(ctx,a,k,e,t);score+=v;if(v>0)nonSelfUseful=true;}
+   }
+   // No offensive target, no pointless self-buff from an enemy-only skill.
+   if(!score||(!nonSelfUseful&&k.selector.team==="enemy"))continue;
+   // Prefer a useful action without unnecessary movement. Tie-break by stable scan order.
+   score-=p.path.length*ctx.r.actionMovePenalty;
+   if(!best||score>best.score+1e-9)best={k,p,targets,score};
+  }
+ }
+ return best;
+}
+function runNonDamage(ctx,a,k,e,t){
+ if(!living(t)||!ctx.condition(t,e.when))return;
+ if(e.type!=="status"&&e.chance!==undefined&&e.chance!==1&&ctx.random()>=e.chance)return;
+ if(e.type==="heal"){
+  const amount=Math.max(0,Math.min(t.maxHp-t.hp,Math.round(ctx.stat(a,"virtue")*e.power*(1+ctx.stat(a,"strategy")/300)*ctx.stat(a,"healing"))));
+  if(amount>0){t.hp+=amount;a.healing+=amount;ctx.emit("heal",a,{target:t.id,skill:k.name,amount});}
+ }else if(e.type==="modify")ctx.addModifier(t,e,a,k);
+ else if(e.type==="status")ctx.applyStatus(t,e,a,k);
+ else if(e.type==="dispel")ctx.dispel(t,e,a,k);
+}
+function reactionCandidates(ctx,u,trigger){
+ if(cannotReact(ctx,u))return [];
+ return ctx.skills(u,trigger).filter(k=>ctx.condition(u,k.condition)).sort((x,y)=>y.chance-x.chance||stable(x.name,y.name));
+}
+// A reaction may execute one effect chain, but cannot trigger another reaction chain.
+function react(ctx,reactor,attacker,k){
+ ctx.use(reactor,k,[attacker]);ctx.emit("reaction",reactor,{target:attacker.id,skill:k.name,trigger:k.trigger});
+ executeEffects(ctx,reactor,k,k.reaction.effects,[attacker],{reaction:true});
+}
+function dealDamage(ctx,a,intended,e,k,{reaction=false,area=false}={}){
+ const {r}=ctx;if(!living(a)||!living(intended)||ctx.ended())return null;
+ const physical=e.mode==="physical";
+ const atkContext={opponent:intended,mode:e.mode},defContext={opponent:a,mode:e.mode};
+ if(physical&&!e.sure){
+  const hit=cap(r.baseHit+(ctx.stat(a,"speed")-ctx.stat(intended,"speed"))*r.speedHitFactor+(a.element==="風"?r.windHitBonus:0)-(intended.element==="風"?r.windHitBonus:0)+ctx.stat(a,"accuracy",atkContext)-ctx.stat(intended,"evasion",defContext)+(e.accuracy??0),r.minHit,r.maxHit);
+  if(ctx.random()>=hit){
+   a.misses++;ctx.emit("miss",a,{target:intended.id,skill:k.name});
+   if(!reaction&&!ctx.ended()){const c=reactionCandidates(ctx,intended,"onMiss").find(x=>distance(a,intended)<=x.reaction.range&&ctx.random()<ctx.chance(intended,x,{reaction:true}));if(c)react(ctx,intended,a,c);}
+   return null;
+  }
+ }
+ let target=intended,guardSkill=null;
+ if(physical&&!reaction&&!area&&!e.bypassGuard){
+  for(const g of ctx.pools(intended,"ally",{actual:true}).filter(u=>u.id!==intended.id&&u.id!==a.id).sort((x,y)=>distance(x,intended)-distance(y,intended)||stable(x.id,y.id))){
+   const candidates=reactionCandidates(ctx,g,"beforeHit").filter(x=>distance(g,intended)<=x.reaction.range&&distance(a,intended)>=(x.reaction.minDistance??1)&&intended.hp/intended.maxHp<=(x.reaction.hpBelow??r.guardHpThreshold));
+   // Comparable guard skills don't compound activation rolls; take highest chance eligible.
+   const gs=candidates[0];
+   if(gs&&ctx.random()<ctx.chance(g,gs,{reaction:true})){guardSkill=gs;target=g;g.intercepts++;ctx.use(g,gs,[intended]);ctx.emit("intercept",g,{target:intended.id,attacker:a.id,skill:gs.name});break;}
+  }
+ }
+ const attackCtx={opponent:target,mode:e.mode},defenseCtx={opponent:a,mode:e.mode};
+ let base=physical?ctx.stat(a,"attack",attackCtx)*r.damageScale*ctx.terrain(a)-ctx.stat(target,"defense",defenseCtx)*r.defenseScale:ctx.stat(a,"strategy",attackCtx)*r.magicScale-ctx.stat(target,"strategy",defenseCtx)*r.magicDefense;
+ if(physical&&k.name)base+=(ctx.stat(a,"strategy")-ctx.stat(target,"strategy"))*r.skillStrategyDamageFactor;
+ let amount=Math.max(r.minDamage,base*e.power*(target.type===e.vsType?(e.vsMultiplier??1):1)*(a.element===target.element?(e.sameElementMultiplier??1):1));
+ const critical=physical&&ctx.random()<cap(r.critChance+(a.element==="風"?r.windCritBonus:0)+ctx.stat(a,"critChance",attackCtx),0,r.maxCritChance);
+ if(critical)amount*=r.critMultiplier*ctx.stat(a,"critDamage",attackCtx);
+ amount*=1+(ctx.random()*2-1)*r.variance;
+ if(ctx.tile(target)==="forest")amount*=r.forestDamage;
+ if(guardSkill)amount*=guardSkill.reaction.factor*(ctx.hasStatus(target,"guardVulnerable")?r.guardVulnerableMultiplier:1);
+ amount*=ctx.stat(target,"damageTaken",defenseCtx);
+ amount=Math.min(target.hp,Math.max(r.minDamage,Math.round(amount)));target.hp-=amount;a.damage+=amount;
+ ctx.emit(physical?"attack":"magic",a,{target:target.id,intended:intended.id,amount,skill:k.name,critical});
+ if(!living(target))ctx.emit("ko",target,{attacker:a.id});
+ // The actual interposing unit receives any on-hit abnormal statuses.
+ if(!ctx.ended())for(const x of e.onHit??[]){const t=x.to==="self"?a:target;runNonDamage(ctx,a,k,x,t);}
+ if(!reaction&&!ctx.ended()&&living(a)&&intended.hp/intended.maxHp<r.coverHpThreshold){
+  for(const g of ctx.pools(intended,"ally",{actual:true}).filter(u=>u.id!==intended.id&&u.id!==a.id).sort((x,y)=>distance(x,a)-distance(y,a)||stable(x.id,y.id))){
+   const c=reactionCandidates(ctx,g,"afterHit").find(x=>distance(g,a)<=x.reaction.range&&intended.hp/intended.maxHp<(x.reaction.hpBelow??r.coverHpThreshold)&&ctx.random()<ctx.chance(g,x,{reaction:true}));
+   if(c){react(ctx,g,a,c);break;}
+  }
+ }
+ return target;
+}
+function executeEffects(ctx,a,k,effects,targets,{reaction=false}={}){
+ for(const e of effects){
+  if(!living(a)||ctx.ended())break;
+  if(e.type!=="damage"){const ts=e.to==="self"?[a]:targets;for(const t of ts)runNonDamage(ctx,a,k,e,t);continue;}
+  ctx.reveal(a,"attack");
+  const multi=k.selector?.mode==="area"||k.selector?.mode==="all"||k.selector?.mode==="line";
+  for(const t of targets){for(let hit=0;hit<(e.hits??1);hit++){
+    if(!living(a)||!living(t)||ctx.ended())break;
+    dealDamage(ctx,a,t,e,k,{reaction,area:multi});
+   }if(ctx.ended()||!living(a))break;}
+ }
+}
+function executePlan(ctx,a,plan){
+ const {k,p,targets}=plan;ctx.move(a,p);
+ if(k.name)ctx.use(a,k,targets);
+ executeEffects(ctx,a,k,k.effects,targets);
+}
+
+return {NORMAL_ATTACK,planAction,executePlan};
+})();
+
+const module_6=(()=>{
+const {makeScenario : makeScenarioV2}=module_5;
+const {CARDS_V3,MAPS_V3,RULES_V3}=module_3;
+const {SKILLS_V3}=module_4;
+const {clone,ensure,numeric,validateV3}=module_7;
+const {createCombatState,distance,living,stable}=module_8;
+const {NORMAL_ATTACK,planAction,executePlan}=module_9;
+const ENGINE_VERSION_V3="0.3.0";
+function makeScenarioV3(options={}){
+ const s=makeScenarioV2({...options,loadouts:{},map:options.map==="river"?"plain":options.map});
+ s.version=3;s.rules={...s.rules,...RULES_V3};s.skillDefinitions=clone(SKILLS_V3);
+ if(options.map==="river")s.board=clone(MAPS_V3.river);
+ for(const t of s.teams)for(const u of t.units){
+  const c=CARDS_V3.find(c=>c.id===u.cardId);
+  const selected=u.id.startsWith("a")?(options.loadouts?.[u.cardId]??c.skills):c.skills;
+  ensure(Array.isArray(selected)&&selected.length<=3&&new Set(selected).size===selected.length&&selected.every(n=>c.availableSkills.includes(n)),"技能未在該武將可執行資料");
+  u.skills=[...selected];u.job=c.job;
+ }
+ return s;
+}
+function advance(ctx,u,positions,guarding){
+ const home=ctx.captain(u.side);
+ if(guarding){const p=[...positions].sort((a,b)=>distance(a,home)-distance(b,home)||a.path.length-b.path.length)[0];if(p?.path.length){ctx.move(u,p);return true;}return false;}
+ const budget=ctx.moveBudget(u);if(!budget)return false;
+ const enemies=ctx.pools(u,"enemy").filter(t=>!ctx.hasStatus(t,"hidden")).sort((a,b)=>distance(u,a)-distance(u,b)||a.hp-b.hp||stable(a.id,b.id));
+ const taunt=u.statuses.taunted&&ctx.byId(u.statuses.taunted.source);const eligible=taunt&&enemies.includes(taunt)?[taunt]:enemies;
+ if(!eligible.length)return false;
+ const full=ctx.reachable(u,ctx.b.width*ctx.b.height);
+ // Choose shortest legal path toward any attackable enemy, even when this turn cannot get there.
+ const target=full.find(p=>eligible.some(t=>distance(p,t)<=u.range));
+ if(!target?.path.length)return false;
+ const path=target.path.slice(0,budget),p={...path.at(-1),path};ctx.move(u,p);return true;
+}
+function turn(ctx,u){
+ u.actions++;
+ const allPositions=ctx.reachable(u);
+ const guarding=ctx.s.teams[u.side].formation==="defense"&&!u.captain&&ctx.skills(u,"beforeHit").length>0&&!ctx.hasStatus(u,"charmed");
+ const home=ctx.captain(u.side);
+ let positions=allPositions;
+ if(guarding){const near=allPositions.filter(p=>distance(p,home)<=1);positions=near.length?near:allPositions.filter(p=>distance(p,home)<=distance(u,home));}
+ const active=ctx.skills(u,"turn").filter(k=>!ctx.hasStatus(u,"confused")||k.effects.some(e=>e.type==="heal"));
+ // Plan then test activation. A selected-but-unreachable short-range skill never consumes a turn.
+ const plans=active.map(k=>planAction(ctx,u,k,positions)).filter(Boolean).sort((a,b)=>(b.k.priority??10)-(a.k.priority??10)||b.score-a.score||stable(a.k.name,b.k.name));
+ for(const p of plans)if(ctx.random()<ctx.chance(u,p.k)){executePlan(ctx,u,p);return;}
+ const normal=planAction(ctx,u,NORMAL_ATTACK,positions);
+ if(normal){executePlan(ctx,u,normal);return;}
+ if(!advance(ctx,u,allPositions,guarding))ctx.emit("wait",u,{reason:ctx.hasStatus(u,"confused")?"confused_no_target":"no_legal_target"});
+}
+function simulateValidated(s,seed,trace){
+ const ctx=createCombatState(s,seed,trace),initial=trace?ctx.snap():undefined;
+ let winner=null,reason="round_limit";
+ for(ctx.round=1;ctx.round<=ctx.r.maxRounds;ctx.round++){
+  ctx.expire();
+  const order=ctx.units.filter(living).map(u=>({u,tie:ctx.random(),priority:ctx.initiative(u)})).sort((a,b)=>b.priority-a.priority||a.tie-b.tie||stable(a.u.id,b.u.id));
+  ctx.emit("round",null,{order:order.map(x=>x.u.id)});
+  for(const {u} of order){if(!living(u))continue;ctx.turns++;turn(ctx,u);if(ctx.ended()){winner=living(ctx.captain(0))?0:living(ctx.captain(1))?1:null;reason="captain_ko";break;}}
+  if(reason!=="round_limit")break;
+ }
+ ctx.round=Math.min(ctx.round,ctx.r.maxRounds);ctx.emit("end",null,{winner,reason});
+ return {engineVersion:ENGINE_VERSION_V3,seed,winner,reason,rounds:ctx.round,turns:ctx.turns,weather:s.weather,teams:s.teams.map((t,side)=>({name:t.name,survivors:ctx.units.filter(u=>u.side===side&&living(u)).length,remainingHp:ctx.units.filter(u=>u.side===side).reduce((sum,u)=>sum+u.hp,0)})),metrics:ctx.units.map(({id,cardId,side,name,hp,maxHp,damage,healing,actions,moves,intercepts,misses,skillActivations,skillCounts,statusApplied,cleanses})=>({id,cardId,side,name,hp,maxHp,damage,healing,actions,moves,intercepts,misses,skillActivations,skillCounts,statusApplied,cleanses})),...(trace?{initial,events:ctx.events,board:ctx.b}:{})};
+}
+function simulateV3(raw,{seed=1,trace=true}={}){numeric(seed,0,4294967295,"seed",true);ensure(typeof trace==="boolean","trace 無效");return simulateValidated(validateV3(raw),seed,trace);}
+function batchV3(raw,{seed=1,count=100}={}){
+ numeric(seed,0,4294967295,"seed",true);numeric(count,1,10000,"count",true);const s=validateV3(raw),wins=[0,0],outcomes=[];let draws=0,rounds=0;
+ const fields=["damage","healing","intercepts","misses","skillActivations","statusApplied","cleanses"];
+ const totals=s.teams.flatMap((t,side)=>t.units.map(u=>({id:u.id,side,name:u.name,...Object.fromEntries(fields.map(f=>[f,0])),survives:0,skillCounts:{}})));
+ for(let i=0;i<count;i++){
+  const a=simulateValidated(s,(seed+i)>>>0,false);if(a.winner===null)draws++;else wins[a.winner]++;rounds+=a.rounds;outcomes.push({seed:a.seed,winner:a.winner,rounds:a.rounds,reason:a.reason});
+  a.metrics.forEach((m,j)=>{const t=totals[j];for(const f of fields)t[f]+=m[f];t.survives+=Number(m.hp>0);for(const [k,n] of Object.entries(m.skillCounts))t.skillCounts[k]=(t.skillCounts[k]??0)+n;});
+ }
+ return {engineVersion:ENGINE_VERSION_V3,seed,count,wins,draws,winRates:wins.map(n=>n/count),drawRate:draws/count,meanRounds:rounds/count,units:totals.map(t=>({...t,meanDamage:t.damage/count,meanHealing:t.healing/count,survivalRate:t.survives/count})),outcomes};
+}
+
+return {ENGINE_VERSION_V3,makeScenarioV3,simulateV3,batchV3};
+})();
+
+const module_0=(()=>{
+const {TYPES,FORMATIONS,ENEMIES,DEFAULT_TEAM,SOURCES}=module_1;
+const {CARDS_V3 : CARDS,CATALOG_V3 : CATALOG_SUMMARY,MAPS_V3 : MAPS}=module_3;
+const {SKILLS_V3 : SKILLS}=module_4;
+const {simulateV2,batchV2}=module_5;
+const {makeScenarioV3 : makeScenario,simulateV3,batchV3}=module_6;
+const simulateBattle=(s,o)=>s.version===2?simulateV2(s,o):simulateV3(s,o),batchBattle=(s,o)=>s.version===2?batchV2(s,o):batchV3(s,o);
 const $=id=>document.getElementById(id),elem=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const lookup=id=>CARDS.find(c=>c.id===id),costOf=ids=>ids.reduce((n,id)=>n+lookup(id).cost,0);
 let team=[...DEFAULT_TEAM],captain=team[0],loadouts={},placements={},stationId=null,detailId=null,result=null,lastResult=null,battleScenario=null,index=0,timer=null,counted=false,busy=false,record={wins:0,losses:0,draws:0};
-try{const saved=JSON.parse(localStorage.getItem("trustcat-v2-record")??"null");if(saved)record=saved;}catch{}
+try{const saved=JSON.parse(localStorage.getItem("trustcat-v3-record")??"null");if(saved)record=saved;}catch{}
 function drawRecord(){$("record").textContent="戰績 "+record.wins+"勝 "+record.losses+"敗 "+record.draws+"和";}drawRecord();
 function say(t,error=false){$("message").textContent=t;$("message").classList.toggle("error",error);}
 function face(c){const el=elem("div","face");const color={"火":"#d58d69","地":"#b0a97c","風":"#a7c0ab","水":"#92b9d4","空":"#d2b7dc"}[c.element]??"#c8c6b0";el.innerHTML='<svg viewBox="0 0 64 54" aria-hidden="true"><path d="M10 23 7 3 25 15 Q32 12 39 15 L57 3 54 23 Q63 46 45 51 Q32 54 19 51 Q1 46 10 23Z" fill="'+color+'" stroke="#202b27" stroke-width="2"/><path d="M9 25 Q32 13 55 25 L52 32 Q32 23 12 32Z" fill="#25332f"/><path d="M15 32 23 34 M41 34 49 32" stroke="#26312a" stroke-width="2.8" stroke-linecap="round"/><path d="M30 40 34 40 32 43Z" fill="#37433b"/><path d="M26 45 Q29 48 32 44 Q35 48 38 45" fill="none" stroke="#37433b" stroke-width="1.5" stroke-linecap="round"/><circle cx="32" cy="22" r="4" fill="#e2c079"/></svg>';return el;}
 function button(t,fn,cls=""){const b=elem("button",cls,t);b.type="button";b.onclick=fn;return b;}
 function choices(select,arr){for(const [value,label] of arr){const o=elem("option","",label);o.value=value;select.append(o);}}
-choices($("stage"),ENEMIES.map((e,i)=>[i,e.name]));choices($("formation"),Object.entries(FORMATIONS).map(([id,f])=>[id,f.name]));$("formation").value="defense";
-function current(){const s=makeScenario({team,captain,enemy:Number($("stage").value),formation:$("formation").value,weather:$("weather").value,loadouts});for(const u of s.teams[0].units)if(placements[u.cardId])Object.assign(u,placements[u.cardId]);return s;}
+choices($("stage"),ENEMIES.map((e,i)=>[i,e.name]));choices($("map"),Object.entries(MAPS).map(([id,m])=>[id,m.name]));choices($("formation"),Object.entries(FORMATIONS).map(([id,f])=>[id,f.name]));$("formation").value="defense";
+function current(){const s=makeScenario({team,captain,enemy:Number($("stage").value),formation:$("formation").value,map:$("map").value||undefined,weather:$("weather").value,loadouts});for(const u of s.teams[0].units)if(placements[u.cardId])Object.assign(u,placements[u.cardId]);return s;}
 function resetPositions(){placements={};stationId=null;}
 function renderDeployment(){
  const grid=$("setupBoard");grid.replaceChildren();
@@ -709,7 +1341,7 @@ function renderDeployment(){
 }
 function syncJSON(){try{$("scenario").value=JSON.stringify(current(),null,2);}catch{}}
 function pct(n){return (100*n).toFixed(1)+"%";}
-function enemyInfo(){const e=ENEMIES[Number($("stage").value)];$("enemy").textContent=e.name+"｜"+MAPS[e.map].name+"｜敵方 "+e.ids.map(id=>lookup(id).name).join("、")+"｜Cost "+costOf(e.ids);}
+function enemyInfo(){const e=ENEMIES[Number($("stage").value)];$("enemy").textContent=e.name+"｜"+MAPS[$("map").value||e.map].name+"｜敵方 "+e.ids.map(id=>lookup(id).name).join("、")+"｜Cost "+costOf(e.ids);}
 function renderTeam(){
  $("cost").textContent="Cost "+costOf(team)+" / 10";
  $("team").replaceChildren();
@@ -738,7 +1370,7 @@ function renderRoster(){
  const list=CARDS.filter(rosterMatches).sort((a,b)=>(by==="id"?0:by==="cost"?a.cost-b.cost:b[by]-a[by])||Number(a.id)-Number(b.id));
  const pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));rosterPage=Math.min(rosterPage,pages-1);
  $("rosterCount").textContent="· "+CARDS.length+" 張";
- $("catalogCoverage").textContent=CATALOG_SUMMARY.cardsWithKnownSkills+" 張有技能資料 · "+CATALOG_SUMMARY.cardsWithPlayableSkills+" 張有可用技能 · "+CATALOG_SUMMARY.cardsMissingSkillData+" 張技能待考證。非最終版全集。";
+ $("catalogCoverage").textContent=CATALOG_SUMMARY.cardsWithKnownSkills+" 張有技能資料 · "+CATALOG_SUMMARY.cardsWithPlayableSkills+" 張有可用技能 · "+CATALOG_SUMMARY.skillsImplemented+" / "+CATALOG_SUMMARY.distinctKnownSkills+" 種技能可執行（"+CATALOG_SUMMARY.skillsPartial+" 種部分實作）。非最終版全集。";
  $("rosterPage").textContent=list.length?"符合 "+list.length+" 張 · 第 "+(rosterPage+1)+" / "+pages+" 頁":"沒有符合的武將";
  $("rosterPrev").disabled=rosterPage===0;$("rosterNext").disabled=rosterPage>=pages-1;
  $("roster").replaceChildren();
@@ -767,7 +1399,7 @@ function showDetails(id){
   const label=elem("label"),desc=elem("div");label.append(input,elem("strong","",n));
   const status=info.status==="pending"?"待實作":info.status==="partial"?"部分實作":"可用";
   desc.append(label,elem("p","",(info.training?"修練 "+info.training+" · ":"")+status+" · "+(SKILLS[n]?.desc??"尚未建立可信的戰鬥行為定義。")));
-  const url=SOURCES[info.source];if(url){const a=elem("a","sourceLink","資料來源");a.href=url;a.target="_blank";a.rel="noopener";desc.append(a);}
+  for(const [key,title] of [[info.source,"習得來源"],[SKILLS[n]?.source,"效果來源"]]){const url=SOURCES[key];if(url){const a=elem("a","sourceLink",title);a.href=url;a.target="_blank";a.rel="noopener";desc.append(a);}}
   row.append(desc);container.append(row);
  }
  if(!c.learnableSkills.length)container.append(elem("p","", "這張卡的初始五維與 Cost 已核對；原版技能尚缺來源，暫時只進行普通攻擊。"));
@@ -776,32 +1408,34 @@ function showDetails(id){
 
 function seed(){const str=$("seed").value;return str===""?Math.floor(Math.random()*4294967296):Number(str);}
 function name(id){return battleScenario?.teams.flatMap(t=>t.units).find(u=>u.id===id)?.name??id??"";}
+const statusLabels={hidden:"伏兵",confused:"混亂",charmed:"籠絡",taunted:"挑釁",guardVulnerable:"護衛弱化",attack:"攻",defense:"防",speed:"速",virtue:"德",strategy:"策",move:"移動",accuracy:"命中",evasion:"迴避",healing:"治療"};
+const labelEffect=n=>statusLabels[n]??n;
 function describe(e){
  if(!e)return "部隊就位。";
  const a=name(e.actor),t=name(e.target);
- switch(e.kind){case"round":return "第 "+e.round+" 回合";case"move":return a+" 移動";case"skill":return a+" 發動【"+e.skill+"】";case"attack":return a+" → "+t+"　"+(e.critical?"暴擊！ ":"")+"-"+e.amount;case"magic":return a+" 術攻 "+t+"　-"+e.amount;case"heal":return a+" 治療 "+t+"　+"+e.amount;case"intercept":return a+" 替 "+t+" 擋下攻擊";case"buff":return a+" 提升友軍能力";case"miss":return t+" 閃避了 "+a+" 的攻擊";case"ko":return a+" 退場！";case"wait":return a+" 等待";case"end":return e.winner===0?"勝利！敵方主將退場":e.winner===1?"戰敗！我方主將退場":"平手 · 回合上限";default:return e.kind;}
+ switch(e.kind){case"round":return "第 "+e.round+" 回合";case"move":return a+" 移動";case"skill":return a+" 發動【"+e.skill+"】";case"attack":return a+" → "+t+"　"+(e.critical?"暴擊！ ":"")+"-"+e.amount;case"magic":return a+" 術攻 "+t+"　-"+e.amount;case"heal":return a+" 治療 "+t+"　+"+e.amount;case"intercept":return a+" 替 "+t+" 擋下攻擊";case"buff":return (t||a)+" 強化 "+(e.fields??[]).map(labelEffect).join("、");case"debuff":return t+" 弱化 "+(e.fields??[]).map(labelEffect).join("、");case"status":return t+" 陷入／進入【"+labelEffect(e.status)+"】";case"dispel":return t+" 解除 "+(e.removed??[]).map(labelEffect).join("、");case"expire":return a+" 的 "+(e.status?labelEffect(e.status):(e.fields??[]).map(labelEffect).join("、"))+" 到期";case"resist":return a+" 抵抗 "+labelEffect(e.status);case"reaction":return a+" 反應【"+e.skill+"】";case"miss":return t+" 閃避了 "+a+" 的攻擊";case"ko":return a+" 退場！";case"wait":return a+" 等待";case"end":return e.winner===0?"勝利！敵方主將退場":e.winner===1?"戰敗！我方主將退場":"平手 · 回合上限";default:return e.kind;}
 }
 function board(state,board,active){
  const grid=$("board");grid.style.gridTemplateColumns="repeat("+board.width+",minmax(0,1fr))";grid.replaceChildren();
  for(let y=0;y<board.height;y++)for(let x=0;x<board.width;x++){
   const at=state.filter(u=>u.x===x&&u.y===y),u=at.find(u=>u.hp>0)??at[0],kind=board.tiles.find(t=>t.x===x&&t.y===y)?.kind??"";
-  const c=elem("div","cell "+kind+(u?.id===active?" active":""));if(u){const tk=elem("div","token "+(u.side?"red":"")+(u.hp?"":" dead"));tk.append(face(u),elem("b","",(u.captain?"♛":"")+u.name));const hp=elem("div","hp"),i=elem("i");i.style.width=(100*u.hp/u.maxHp)+"%";hp.append(i);tk.append(hp,elem("small","",u.hp+"/"+u.maxHp));c.append(tk);c.setAttribute("aria-label",u.name+" 兵力 "+u.hp);}
+  const c=elem("div","cell "+kind+(u?.id===active?" active":""));if(u){const tk=elem("div","token "+(u.side?"red":"")+(u.hp?"":" dead"));tk.append(face(u),elem("b","",(u.captain?"♛":"")+u.name));const hp=elem("div","hp"),i=elem("i");i.style.width=(100*u.hp/u.maxHp)+"%";hp.append(i);tk.append(hp,elem("small","",u.hp+"/"+u.maxHp));const labels=[...Object.keys(u.statuses??{}).map(labelEffect),...(Array.isArray(u.buffs)?[...new Set(u.buffs.map(m=>labelEffect(m.stat)))]:[])];if(labels.length)tk.append(elem("small","effectBadge",labels.join("·")));c.append(tk);c.setAttribute("aria-label",u.name+" 兵力 "+u.hp+(labels.length?" "+labels.join("、"):""));}
   grid.append(c);
  }
  for(const [side,id] of [[0,"leftScore"],[1,"rightScore"]]){const us=state.filter(u=>u.side===side);$(id).textContent=(side===0?"我方":"敵方")+" "+us.filter(u=>u.hp>0).length+" 人 · "+us.reduce((n,u)=>n+u.hp,0)+"兵";}
 }
 function pause(){clearInterval(timer);timer=null;$("play").textContent="播放";}
 function play(){if(!result)return;if(index>=result.events.length)index=0;renderReplay();$("play").textContent="暫停";timer=setInterval(()=>{if(index>=result.events.length){pause();return;}index++;renderReplay();},Number($("speed").value));}
-function table(rows){const wrap=elem("div","tableWrap"),t=elem("table"),h=elem("tr");for(const n of ["武將","兵力","傷害","治療","技能","護衛"])h.append(elem("th","",n));t.append(h);for(const m of rows){const tr=elem("tr");for(const v of [m.name,m.hp+"/"+m.maxHp,m.damage,m.healing,m.skillActivations,m.intercepts])tr.append(elem("td","",String(v)));t.append(tr);}wrap.append(t);return wrap;}
+function table(rows){const wrap=elem("div","tableWrap"),t=elem("table"),h=elem("tr");for(const n of ["武將","兵力","傷害","治療","技能","護衛","狀態","解除"])h.append(elem("th","",n));t.append(h);for(const m of rows){const tr=elem("tr");for(const v of [m.name,m.hp+"/"+m.maxHp,m.damage,m.healing,m.skillActivations,m.intercepts,m.statusApplied??0,m.cleanses??0])tr.append(elem("td","",String(v)));t.append(tr);}wrap.append(t);return wrap;}
 function renderReplay(){
  const e=index?result.events[index-1]:null,final=index===result.events.length;
  board(e?e.state:result.initial,result.board,e?.actor);$("seek").value=index;$("round").textContent="回合 "+(e?.round??0)+" · "+index+"/"+result.events.length;$("event").textContent=describe(e);
  $("battleSummary").hidden=!final;
- if(final){pause();$("battleTitle").textContent=result.winner===0?"大勝！":result.winner===1?"戰敗":"和局";$("summary").replaceChildren(table(result.metrics));if(!counted){counted=true;record[result.winner===0?"wins":result.winner===1?"losses":"draws"]++;try{localStorage.setItem("trustcat-v2-record",JSON.stringify(record));}catch{}drawRecord();}}
+ if(final){pause();$("battleTitle").textContent=result.winner===0?"大勝！":result.winner===1?"戰敗":"和局";$("summary").replaceChildren(table(result.metrics));if(!counted){counted=true;record[result.winner===0?"wins":result.winner===1?"losses":"draws"]++;try{localStorage.setItem("trustcat-v3-record",JSON.stringify(record));}catch{}drawRecord();}}
  else $("battleTitle").textContent="交鋒中";
 }
 function battle(s){
- pause();try{const v=seed();result=simulateV2(s,{seed:v,trace:true});battleScenario=s;lastResult=result;counted=false;index=0;$("exportResult").disabled=false;
+ pause();try{const v=seed();result=simulateBattle(s,{seed:v,trace:true});battleScenario=s;lastResult=result;counted=false;index=0;$("exportResult").disabled=false;
  $("battle").hidden=false;$("setup").hidden=true;$("rosterPanel").hidden=true;closeDetails();$("seek").max=result.events.length;$("resultline").textContent=s.teams[1].name+" · "+(s.weather==="rain"?"雨天":"晴天")+" · Seed "+v;$("log").replaceChildren();for(const e of result.events){const n=elem("div","",String(e.index+1)+". "+describe(e));n.onclick=()=>{pause();index=e.index+1;renderReplay();};$("log").append(n);}
  renderReplay();$("battle").scrollIntoView({block:"start"});play();
  }catch(e){say(e.message,true);$("batchResult").textContent=e.message;}
@@ -810,7 +1444,7 @@ function goBack(){pause();$("battle").hidden=true;$("setup").hidden=false;$("ros
 function download(data,file){const a=elem("a"),URLobj=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.href=URLobj;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(URLobj),1000);}
 $("fight").onclick=()=>{try{battle(current());}catch(e){say(e.message,true);}};
 $("quick").onclick=()=>{team=[...DEFAULT_TEAM];captain=team[0];loadouts={};resetPositions();closeDetails();renderSetup();say("已還原推薦隊。");};
-$("stage").onchange=()=>{$("weather").value=ENEMIES[Number($("stage").value)].weather;resetPositions();renderSetup();};$("formation").onchange=()=>{resetPositions();renderSetup();};$("weather").onchange=syncJSON;const applyRosterFilter=()=>{rosterPage=0;renderRoster();};
+$("stage").onchange=()=>{$("weather").value=ENEMIES[Number($("stage").value)].weather;resetPositions();renderSetup();};$("formation").onchange=()=>{resetPositions();renderSetup();};$("map").onchange=()=>{resetPositions();renderSetup();};$("weather").onchange=syncJSON;const applyRosterFilter=()=>{rosterPage=0;renderRoster();};
 for(const id of ["filter","rarityFilter","elementFilter","sortCards","skillFilter"])$(id).onchange=applyRosterFilter;
 $("searchCard").oninput=applyRosterFilter;
 $("rosterPrev").onclick=()=>{rosterPage--;renderRoster();};
@@ -818,14 +1452,15 @@ $("rosterNext").onclick=()=>{rosterPage++;renderRoster();};
 $("resetFilters").onclick=()=>{for(const id of ["filter","rarityFilter","elementFilter","skillFilter"])$(id).value="all";$("sortCards").value="id";$("searchCard").value="";applyRosterFilter();};$("closeDetail").onclick=closeDetails;
 $("back").onclick=goBack;$("rematch").onclick=()=>battle(battleScenario);$("play").onclick=()=>timer?pause():play();$("prev").onclick=()=>{pause();index=Math.max(0,index-1);renderReplay();};$("next").onclick=()=>{pause();index=Math.min(result.events.length,index+1);renderReplay();};$("skip").onclick=()=>{pause();index=result.events.length;renderReplay();};$("seek").oninput=()=>{pause();index=Number($("seek").value);renderReplay();};$("speed").onchange=()=>{if(timer){pause();play();}};
 $("refresh").onclick=syncJSON;$("custom").onclick=()=>{try{battle(JSON.parse($("scenario").value));}catch(e){$("batchResult").textContent=e.message;}};
-$("batch").onclick=()=>{if(busy)return;busy=true;$("batch").disabled=true;$("batchResult").textContent="模擬中…";setTimeout(()=>{try{const count=Number($("count").value);if(!Number.isInteger(count)||count<1||count>1000)throw new Error("請輸入 1–1000 場");const b=batchV2(JSON.parse($("scenario").value),{seed:seed(),count});lastResult=b;$("exportResult").disabled=false;$("batchResult").textContent="完成 "+b.count+" 場 · 我方勝 "+pct(b.winRates[0])+" · 敵方勝 "+pct(b.winRates[1])+" · 和局 "+pct(b.drawRate)+" · 平均 "+b.meanRounds.toFixed(1)+" 回合";}catch(e){$("batchResult").textContent=e.message;}finally{busy=false;$("batch").disabled=false;}},30);};
-$("exportScenario").onclick=()=>{try{download(JSON.parse($("scenario").value),"trustcat-scenario-v2.json");}catch(e){$("batchResult").textContent=e.message;}};
-$("exportResult").onclick=()=>{if(lastResult)download(lastResult,"trustcat-result-v2.json");};
+$("batch").onclick=()=>{if(busy)return;busy=true;$("batch").disabled=true;$("batchResult").textContent="模擬中…";setTimeout(()=>{try{const count=Number($("count").value);if(!Number.isInteger(count)||count<1||count>1000)throw new Error("請輸入 1–1000 場");const b=batchBattle(JSON.parse($("scenario").value),{seed:seed(),count});lastResult=b;$("exportResult").disabled=false;$("batchResult").textContent="完成 "+b.count+" 場 · 我方勝 "+pct(b.winRates[0])+" · 敵方勝 "+pct(b.winRates[1])+" · 和局 "+pct(b.drawRate)+" · 平均 "+b.meanRounds.toFixed(1)+" 回合";}catch(e){$("batchResult").textContent=e.message;}finally{busy=false;$("batch").disabled=false;}},30);};
+$("exportScenario").onclick=()=>{try{download(JSON.parse($("scenario").value),"trustcat-scenario.json");}catch(e){$("batchResult").textContent=e.message;}};
+$("exportResult").onclick=()=>{if(lastResult)download(lastResult,"trustcat-result.json");};
 $("resetPosition").onclick=()=>{resetPositions();renderDeployment();syncJSON();say("站位已恢復陣形預設。");};
-$("clearRecord").onclick=()=>{record={wins:0,losses:0,draws:0};try{localStorage.setItem("trustcat-v2-record",JSON.stringify(record));}catch{}drawRecord();};
+$("clearRecord").onclick=()=>{record={wins:0,losses:0,draws:0};try{localStorage.setItem("trustcat-v3-record",JSON.stringify(record));}catch{}drawRecord();};
 renderSetup();
 
-}
+return {};
+})();
 
 </script>
 </body></html>
